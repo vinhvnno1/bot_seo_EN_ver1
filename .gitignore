@@ -1,0 +1,6 @@
+browser_data/
+output/
+__pycache__/
+*.pyc
+.venv/
+venv/

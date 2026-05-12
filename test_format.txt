@@ -1,0 +1,15 @@
+Bạn là một chuyên gia SEO content. Hãy viết bài SEO chuẩn cho sản phẩm/dịch vụ sau:
+
+Tên: a
+Mô tả ngắn: b
+Mô tả đầy đủ: c
+Website: d
+
+Yêu cầu:
+- Tiêu đề hấp dẫn, chứa từ khóa chính
+- Meta description 150-160 ký tự
+- Bài viết 500-800 từ, có heading H2, H3
+- Tự nhiên, không nhồi nhét từ khóa
+- Có call-to-action ở cuối
+
+Trả về theo format markdown.
