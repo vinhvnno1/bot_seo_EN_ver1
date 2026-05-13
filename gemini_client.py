@@ -75,13 +75,16 @@ class GeminiClient:
         """Thử từng selector, trả về locator cuối cùng match được."""
         for sel in selector_list:
             try:
-                # Wait for at least one to be visible
+                # Wait for at least one to be attached in DOM
                 first_loc = self.page.locator(sel).first
-                await first_loc.wait_for(state="visible", timeout=timeout)
-                # Return the last one
+                await first_loc.wait_for(state="attached", timeout=timeout)
+                # Lấy tất cả và trả về cái cuối cùng
                 locators = self.page.locator(sel)
                 count = await locators.count()
-                return locators.nth(count - 1)
+                if count > 0:
+                    last_loc = locators.nth(count - 1)
+                    await last_loc.scroll_into_view_if_needed()
+                    return last_loc
             except Exception:
                 continue
         raise PWTimeout(f"None of selectors matched: {selector_list}")
@@ -186,7 +189,7 @@ class GeminiClient:
         """
         try:
             regen_btn = await self._find_last(config.SELECTORS.get("regenerate_button", []), timeout=5000)
-            await regen_btn.click()
+            await regen_btn.click(force=True)
             log.info("Đã nhấn nút Tạo lại, đang đợi response...")
             return await self._wait_for_response()
         except Exception as e:
@@ -284,7 +287,7 @@ class GeminiClient:
                 'button[aria-label*="Trò chuyện mới" i], '
                 'expandable-button[data-test-id="new-chat-button"] button'
             ).first
-            await new_chat_btn.click(timeout=5000)
+            await new_chat_btn.click(timeout=5000, force=True)
             await self.page.wait_for_timeout(1500)
             log.debug("Đã tạo chat mới (qua nút).")
         except Exception:

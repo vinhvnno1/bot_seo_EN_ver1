@@ -138,6 +138,10 @@ SELECTORS = {
     ],
     # Nút Tạo lại (Regenerate)
     "regenerate_button": [
+        'mat-icon.refresh-icon',
+        'mat-icon[fonticon="refresh"]',
+        'mat-icon[data-mat-icon-name="refresh"]',
+        'button:has(mat-icon.refresh-icon)',
         'button[aria-label*="Regenerate" i]',
         'button[aria-label*="Tạo lại" i]',
         'button[mattooltip*="Regenerate" i]',

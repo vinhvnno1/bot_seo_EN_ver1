@@ -137,9 +137,8 @@ async def run(input_path: str, output_path: str, headless: bool):
             }
 
             try:
-                # Tạo chat mới cho mỗi item (trừ item đầu tiên của phiên chạy này)
-                if idx > processed_count + 1:
-                    await client.new_chat()
+                # Luôn tạo chat mới cho mỗi item để đảm bảo không bị dính nội dung cũ
+                await client.new_chat()
 
                 prompt = build_prompt(item)
                 max_retries = 2
@@ -159,7 +158,10 @@ async def run(input_path: str, output_path: str, headless: bool):
                     parsed_json = parse_response_to_json(response)
                     entry["seo_content"] = parsed_json
                     
-                    if isinstance(parsed_json, dict) and "shortDescription" in parsed_json and "content_long" in parsed_json:
+                    has_short_desc = "shortDescription" in parsed_json if isinstance(parsed_json, dict) else False
+                    has_content_long = isinstance(parsed_json.get("description"), dict) and "content_long" in parsed_json["description"] if isinstance(parsed_json, dict) else False
+                    
+                    if has_short_desc and has_content_long:
                         log.info("  -> OK (%d ký tự)", len(response))
                         break
                         
