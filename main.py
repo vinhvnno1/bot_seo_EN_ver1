@@ -142,12 +142,32 @@ async def run(input_path: str, output_path: str, headless: bool):
                     await client.new_chat()
 
                 prompt = build_prompt(item)
-                response = await client.send_prompt(prompt)
+                max_retries = 2
+                attempt = 0
                 
-                # Chuyển đổi chuỗi thành JSON để lưu đúng định dạng đối tượng
-                entry["seo_content"] = parse_response_to_json(response)
-                
-                log.info("  -> OK (%d ký tự)", len(response))
+                while attempt <= max_retries:
+                    if attempt > 0:
+                        log.info("  -> Thiếu shortDescription hoặc content_long. Nhấn nút Tạo lại (lần %d/%d)...", attempt, max_retries)
+                        try:
+                            response = await client.regenerate_response()
+                        except Exception as e:
+                            log.warning("  -> Lỗi khi Tạo lại: %s. Giữ nguyên kết quả hiện tại.", e)
+                            break
+                    else:
+                        response = await client.send_prompt(prompt)
+                        
+                    parsed_json = parse_response_to_json(response)
+                    entry["seo_content"] = parsed_json
+                    
+                    if isinstance(parsed_json, dict) and "shortDescription" in parsed_json and "content_long" in parsed_json:
+                        log.info("  -> OK (%d ký tự)", len(response))
+                        break
+                        
+                    attempt += 1
+                    
+                if attempt > max_retries:
+                    log.warning("  -> Đã thử lại %d lần nhưng vẫn thiếu trường, giữ nguyên kết quả.", max_retries)
+                    
             except Exception as e:
                 log.exception("  -> LỖI: %s", e)
                 entry["error"] = str(e)

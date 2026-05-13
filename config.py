@@ -136,6 +136,15 @@ SELECTORS = {
         'button[data-test-id="bard-mode-menu-button"]',
         'button[aria-label*="model" i]',
     ],
+    # Nút Tạo lại (Regenerate)
+    "regenerate_button": [
+        'button[aria-label*="Regenerate" i]',
+        'button[aria-label*="Tạo lại" i]',
+        'button[mattooltip*="Regenerate" i]',
+        'button[mattooltip*="Tạo lại" i]',
+        'button:has-text("Tạo lại bản nháp")',
+        'button:has-text("Regenerate draft")',
+    ],
 }
 
 # ============================================================

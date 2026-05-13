@@ -71,6 +71,21 @@ class GeminiClient:
                 continue
         raise PWTimeout(f"None of selectors matched: {selector_list}")
 
+    async def _find_last(self, selector_list: list[str], timeout: int = 10000):
+        """Thử từng selector, trả về locator cuối cùng match được."""
+        for sel in selector_list:
+            try:
+                # Wait for at least one to be visible
+                first_loc = self.page.locator(sel).first
+                await first_loc.wait_for(state="visible", timeout=timeout)
+                # Return the last one
+                locators = self.page.locator(sel)
+                count = await locators.count()
+                return locators.nth(count - 1)
+            except Exception:
+                continue
+        raise PWTimeout(f"None of selectors matched: {selector_list}")
+
     # ---------------------------------------------------------
     # Navigation & login
     # ---------------------------------------------------------
@@ -164,6 +179,19 @@ class GeminiClient:
 
         log.info("Đã gửi prompt, đang đợi response...")
         return await self._wait_for_response()
+
+    async def regenerate_response(self) -> str:
+        """
+        Click nút Tạo lại (Regenerate) và đợi kết quả mới.
+        """
+        try:
+            regen_btn = await self._find_last(config.SELECTORS.get("regenerate_button", []), timeout=5000)
+            await regen_btn.click()
+            log.info("Đã nhấn nút Tạo lại, đang đợi response...")
+            return await self._wait_for_response()
+        except Exception as e:
+            log.warning("Không thể nhấn nút Tạo lại (%s).", e)
+            raise
 
     async def _wait_for_response(self) -> str:
         """
