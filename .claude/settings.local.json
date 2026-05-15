@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\Admin\\\\PycharmProjects\\\\bot_seo_EN_ver1\" | ForEach-Object { $_.Name })"
+    ]
+  }
+}

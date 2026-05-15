@@ -173,6 +173,11 @@ async def run(input_path: str, output_path: str, headless: bool):
             except Exception as e:
                 log.exception("  -> LỖI: %s", e)
                 entry["error"] = str(e)
+                if "TargetClosed" in str(type(e).__name__) or "Target page, context or browser has been closed" in str(e):
+                    log.error("Trình duyệt đã bị đóng đột ngột. Dừng tiến trình...")
+                    results.append(entry)
+                    save_output(results, output_path)
+                    break
 
             results.append(entry)
             save_output(results, output_path)  # incremental save

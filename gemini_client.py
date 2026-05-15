@@ -53,9 +53,15 @@ class GeminiClient:
 
     async def stop(self):
         if self.context:
-            await self.context.close()
+            try:
+                await self.context.close()
+            except Exception as e:
+                log.debug("Lỗi khi đóng context: %s", e)
         if self._pw:
-            await self._pw.stop()
+            try:
+                await self._pw.stop()
+            except Exception as e:
+                log.debug("Lỗi khi dừng Playwright: %s", e)
 
     # ---------------------------------------------------------
     # Helpers: thử nhiều selector dự phòng
