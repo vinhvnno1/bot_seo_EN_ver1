@@ -108,7 +108,7 @@ def load_existing_results(path: str) -> list[dict]:
 
 
 async def run(input_path: str, output_path: str, headless: bool, start_idx: int = None, end_idx: int = None, force: bool = False):
-    items = load_input(input_path)
+    items = load_input(input_path)[:2]  # Chỉ chạy 2 ví dụ đầu tiên
     results: list[dict] = load_existing_results(output_path)
 
     # Backup existing results
@@ -249,6 +249,19 @@ def main():
     args = parser.parse_args()
     asyncio.run(run(args.input, args.output, args.headless, args.start, args.end, args.force))
 
+    # Hỏi người dùng có muốn xóa file kết quả không
+    out_path = Path(args.output)
+    if out_path.exists():
+        try:
+            ans = input(f"\n[Xác nhận] Bạn có muốn xóa file kết quả vừa tạo '{out_path.name}' không? (y/N): ").strip().lower()
+            if ans in ('y', 'yes'):
+                out_path.unlink(missing_ok=True)
+                print(f"Đã xóa file '{args.output}'.")
+            else:
+                print(f"Đã giữ lại file '{args.output}'.")
+        except (EOFError, OSError):
+            # Bỏ qua khi chạy trong môi trường non-interactive (chạy ngầm)
+            pass
 
 
 if __name__ == "__main__":

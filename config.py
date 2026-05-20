@@ -155,5 +155,5 @@ SELECTORS = {
 # PATHS
 # ============================================================
 INPUT_FILE = os.path.join(BASE_DIR, "missing_periods_report - missing_periods_report.csv")
-OUTPUT_FILE = os.path.join(BASE_DIR, "output", "results.json")
+OUTPUT_FILE = os.path.join(BASE_DIR, "output", "results_test.json")
 BROWSER_DATA_DIR = os.path.join(BASE_DIR, "browser_data")  # Lưu session login persistent
