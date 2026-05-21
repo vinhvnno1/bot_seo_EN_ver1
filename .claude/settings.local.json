@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\Admin\\\\PycharmProjects\\\\bot_seo_EN_ver1\" | ForEach-Object { $_.Name })"
+      "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\Admin\\\\PycharmProjects\\\\bot_seo_EN_ver1\" | ForEach-Object { $_.Name })",
+      "Bash(python -m py_compile main.py config.py)",
+      "Bash(.venv\\\\Scripts\\\\python.exe -m py_compile main.py config.py)"
     ]
   }
 }

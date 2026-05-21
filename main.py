@@ -15,6 +15,8 @@ import csv
 import json
 import logging
 import sys
+sys.stdout.reconfigure(encoding='utf-8')
+sys.stderr.reconfigure(encoding='utf-8')
 import re
 from datetime import datetime
 from pathlib import Path
@@ -43,7 +45,13 @@ def load_input(path: str) -> list[dict]:
             for row in reader:
                 data.append({
                     "name": row.get("name", ""),
-                    "url": row.get("url", "")
+                    "url": row.get("url", ""),
+                    "short_desc": row.get("shortDesc", ""),
+                    "what_is": row.get("whatIs", ""),
+                    "description_en": row.get("  description", row.get("description", "")),
+                    "how_to_use": row.get("howToUse", ""),
+                    "core_features": row.get("coreFeatures", ""),
+                    "use_cases": row.get("useCases", ""),
                 })
     else:
         with p.open(encoding="utf-8") as f:
@@ -61,6 +69,12 @@ def build_prompt(item: dict) -> str:
     return config.PROMPT_TEMPLATE.format(
         name=item.get("name", ""),
         url=item.get("url", ""),
+        short_desc=item.get("short_desc", ""),
+        what_is=item.get("what_is", ""),
+        description_en=item.get("description_en", ""),
+        how_to_use=item.get("how_to_use", ""),
+        core_features=item.get("core_features", ""),
+        use_cases=item.get("use_cases", ""),
     )
 
 
@@ -180,7 +194,7 @@ async def run(input_path: str, output_path: str, headless: bool, start_idx: int 
 
                 while attempt <= max_retries:
                     if attempt > 0:
-                        log.info("  -> Thiếu shortDescription hoặc content_long. Nhấn nút Tạo lại (lần %d/%d)...", attempt, max_retries)
+                        log.info("  -> Thiếu trường dữ liệu bắt buộc. Nhấn nút Tạo lại (lần %d/%d)...", attempt, max_retries)
                         try:
                             response = await client.regenerate_response()
                         except Exception as e:
@@ -193,9 +207,12 @@ async def run(input_path: str, output_path: str, headless: bool, start_idx: int 
                     entry["seo_content"] = parsed_json
 
                     has_short_desc = "shortDescription" in parsed_json if isinstance(parsed_json, dict) else False
-                    has_content_long = isinstance(parsed_json.get("description"), dict) and "content_long" in parsed_json["description"] if isinstance(parsed_json, dict) else False
+                    has_whatis = "whatis" in parsed_json if isinstance(parsed_json, dict) else False
+                    has_description = "description" in parsed_json if isinstance(parsed_json, dict) else False
+                    has_how_to_use = "howToUse" in parsed_json if isinstance(parsed_json, dict) else False
+                    has_core_features = "coreFeatures" in parsed_json if isinstance(parsed_json, dict) else False
 
-                    if has_short_desc and has_content_long:
+                    if has_short_desc and has_whatis and has_description and has_how_to_use and has_core_features:
                         log.info("  -> OK (%d ký tự)", len(response))
                         break
 
@@ -249,16 +266,27 @@ def main():
     args = parser.parse_args()
     asyncio.run(run(args.input, args.output, args.headless, args.start, args.end, args.force))
 
-    # Hỏi người dùng có muốn xóa file kết quả không
+    # Auto-upsert results to database
     out_path = Path(args.output)
     if out_path.exists():
+        log.info("Lưu kết quả vào database...")
         try:
-            ans = input(f"\n[Xác nhận] Bạn có muốn xóa file kết quả vừa tạo '{out_path.name}' không? (y/N): ").strip().lower()
+            from upsert_results_to_db import upsert_from_json
+            success, warnings = upsert_from_json(args.output, db_url=config.DATABASE_URL, locale=config.LOCALE)
+            log.info("Đã hoàn tất lưu database. Thành công: %d, Cảnh báo: %d", success, warnings)
+            if success > 0:
+                print(f"\n[THÔNG BÁO] Đã lưu và xác minh thành công {success} công cụ vào Database (Locale: {config.LOCALE})!\n")
+        except Exception as e:
+            log.error("Lỗi khi lưu vào database: %s", e)
+
+    if out_path.exists():
+        try:
+            ans = input(f"\n[Confirm] Delete output file '{out_path.name}'? (y/N): ").strip().lower()
             if ans in ('y', 'yes'):
                 out_path.unlink(missing_ok=True)
-                print(f"Đã xóa file '{args.output}'.")
+                print(f"Deleted '{args.output}'.")
             else:
-                print(f"Đã giữ lại file '{args.output}'.")
+                print(f"Kept '{args.output}'.")
         except (EOFError, OSError):
             # Bỏ qua khi chạy trong môi trường non-interactive (chạy ngầm)
             pass
