@@ -78,6 +78,85 @@ def build_prompt(item: dict) -> str:
     )
 
 
+def escape_unescaped_quotes(s: str) -> str:
+    """Escape double quotes that are not already escaped."""
+    chars = []
+    for i, char in enumerate(s):
+        if char == '"':
+            # count consecutive backslashes preceding it
+            bs_count = 0
+            j = i - 1
+            while j >= 0 and s[j] == '\\':
+                bs_count += 1
+                j -= 1
+            if bs_count % 2 == 0:
+                chars.append('\\"')
+            else:
+                chars.append('"')
+        else:
+            chars.append(char)
+    return "".join(chars)
+
+
+def repair_json_string(text: str) -> str:
+    """
+    Sửa lỗi các dấu nháy kép không được escape nằm bên trong các chuỗi JSON.
+    Hỗ trợ cả dạng key-value và dạng list item.
+    """
+    lines = text.splitlines()
+    repaired_lines = []
+    
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            repaired_lines.append(line)
+            continue
+            
+        # Kiểm tra nếu là dòng key-value với value là chuỗi
+        colon_idx = line.find(':')
+        if colon_idx != -1:
+            quote_after_colon = line.find('"', colon_idx + 1)
+            if quote_after_colon != -1:
+                r_stripped = line.rstrip()
+                has_comma = r_stripped.endswith(',')
+                if has_comma:
+                    r_stripped = r_stripped[:-1].rstrip()
+                
+                if r_stripped.endswith('"'):
+                    last_quote_idx = len(r_stripped) - 1
+                    if quote_after_colon < last_quote_idx:
+                        prefix = line[:quote_after_colon + 1]
+                        content = line[quote_after_colon + 1 : last_quote_idx]
+                        suffix = line[last_quote_idx:]
+                        
+                        escaped_content = escape_unescaped_quotes(content)
+                        repaired_lines.append(prefix + escaped_content + suffix)
+                        continue
+        
+        # Kiểm tra nếu là dòng phần tử của danh sách (list item)
+        if stripped.startswith('"'):
+            r_stripped = line.rstrip()
+            has_comma = r_stripped.endswith(',')
+            if has_comma:
+                r_stripped = r_stripped[:-1].rstrip()
+            
+            if r_stripped.endswith('"'):
+                first_quote_idx = line.find('"')
+                last_quote_idx = len(r_stripped) - 1
+                if first_quote_idx < last_quote_idx:
+                    prefix = line[:first_quote_idx + 1]
+                    content = line[first_quote_idx + 1 : last_quote_idx]
+                    suffix = line[last_quote_idx:]
+                    
+                    escaped_content = escape_unescaped_quotes(content)
+                    repaired_lines.append(prefix + escaped_content + suffix)
+                    continue
+                    
+        repaired_lines.append(line)
+        
+    return "\n".join(repaired_lines)
+
+
 def parse_response_to_json(response_text: str):
     """Trích xuất chuỗi JSON từ response của Gemini và parse."""
     text = response_text.strip()
@@ -95,10 +174,15 @@ def parse_response_to_json(response_text: str):
         text = text[start_idx:end_idx+1]
             
     try:
-        return json.loads(text)
-    except Exception as e:
-        log.warning("Không thể parse JSON từ response: %s", e)
-        return {"raw_text": response_text, "parse_error": str(e)}
+        return json.loads(text, strict=False)
+    except Exception as e1:
+        log.info("Thử sửa lỗi unescaped quotes trong JSON...")
+        try:
+            repaired = repair_json_string(text)
+            return json.loads(repaired, strict=False)
+        except Exception as e2:
+            log.warning("Không thể parse JSON từ response sau khi repair: %s", e2)
+            return {"raw_text": response_text, "parse_error": str(e1)}
 
 
 def save_output(results: list[dict], path: str):
@@ -122,7 +206,7 @@ def load_existing_results(path: str) -> list[dict]:
 
 
 async def run(input_path: str, output_path: str, headless: bool, start_idx: int = None, end_idx: int = None, force: bool = False):
-    items = load_input(input_path)[:2]  # Chỉ chạy 2 ví dụ đầu tiên
+    items = load_input(input_path)[:20]  # Chỉ chạy 2 ví dụ đầu tiên
     results: list[dict] = load_existing_results(output_path)
 
     # Backup existing results

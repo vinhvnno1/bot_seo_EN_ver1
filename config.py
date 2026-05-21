@@ -11,7 +11,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 # Đây là phần bạn sẽ điền sau. Các placeholder {name}, {url} sẽ được thay bằng giá trị thật.
 # Hãy viết prompt rõ ràng, yêu cầu Gemini trả về đúng format bạn cần.
 
-PROMPT_TEMPLATE = """Role: Bạn là một reviewer công nghệ giàu kinh nghiệm, viết nội dung cho người dùng phổ thông và có kỷ luật chống bịa thông tin (anti-hallucination) nghiêm ngặt.
+PROMPT_TEMPLATE = """Role: Bạn là một reviewer công nghệ giàu kinh nghiệm, viết nội dung cho một WEB danh ba AI, đối tưởng là người dùng phổ thông và có kỷ luật chống bịa thông tin (anti-hallucination) nghiêm ngặt.
 Truy cập đường link dưới đây để lấy thông tin cần thiết.
 
 name: {name}
@@ -74,55 +74,14 @@ Requirements:
 --------------------------------------------------
 
 1. shortDescription (7-10 từ):
-
-shortDesc
-Mục tiêu:
-Người dùng đọc 1 lần, hiểu ngay tool làm gì — không cần đọc thêm.
-
-Format:
-- 1 câu
-- 10–16 từ
-- Không có dấu chấm cuối
-
-Cần có:
-- capability người dùng nhận được (không phải cơ chế tool xử lý bên trong)
-- context đủ để phân biệt với tool cùng loại
-- người đọc phải hiểu họ làm được gì, không cần đoán
-
-Không:
-- thông số kỹ thuật cụ thể (800+, 90+, tên nhà cung cấp, tên chuẩn)
-- cách kích hoạt hay cú pháp (bằng `//`, bằng phím tắt)
-- benefit chung chung ("hiệu quả hơn", "dễ dàng hơn")
-- pricing, CTA, speed claim
-- mơ hồ: "tối ưu X", "quản lý Y" không nói rõ làm gì với X/Y
-- động từ mô tả hành động của tool thay vì outcome người dùng: "Viết lại câu hỏi thành...", "Trích xuất X từ Y bằng cách Z"
-
-Phân biệt capability vs cơ chế:
-- Cơ chế (KHÔNG dùng trong shortDesc): "Viết lại câu hỏi thành truy vấn Google tối ưu", "Chuyển văn bản thành file âm thanh"
-- Capability (NÊN dùng): "Tìm kiếm Google chính xác hơn bằng câu hỏi tự nhiên", "Tạo voice-over từ văn bản và cập nhật lại khi sửa nội dung"
-Câu hỏi kiểm tra: "Người dùng *làm được gì* với tool này?" — câu trả lời phải có trong shortDesc, không phải "tool xử lý gì".
-
-Test rõ ràng:
-Đọc shortDesc xong, người dùng phải trả lời được: tool này giúp tôi làm được gì?
-Nếu câu trả lời là "chưa rõ" hoặc "cần đọc thêm" → viết lại.
-
-Outcome-first — ưu tiên câu có tension hoặc contrast rõ:
-Câu shortDesc mạnh nhất thường có 1 trong 2 cấu trúc:
-- [Người dùng làm được X] mà không phải [đánh đổi Y] → ví dụ: "Soạn email bằng AI mà vẫn giữ mã hóa đầu cuối"
-- [Outcome tự xảy ra] khi [người dùng làm hành động quen thuộc] → ví dụ: "Website tự cập nhật nội dung khi ai đó sửa Google Sheets"
-Tránh cấu trúc liệt kê: "[feature A] và [feature B] trong cùng một [Z]" — không rõ outcome.
-
-Ví dụ:
-✓ "Tìm kiếm Google chính xác hơn bằng cách viết câu hỏi thay vì đoán từ khóa"
-✓ "Tạo voice-over từ văn bản và cập nhật lại chỉ bằng cách sửa văn bản"
-✓ "Soạn email bằng AI mà vẫn giữ mã hóa đầu cuối" (tension rõ: thường phải chọn một)
-✓ "Website tự cập nhật nội dung khi ai đó sửa Google Sheets" (outcome tự xảy ra)
-✗ "Viết lại câu hỏi thành truy vấn Google tối ưu ngay trong thanh tìm kiếm" (cơ chế — tool làm gì, không phải người dùng được gì)
-✗ "Chuyển văn bản thành file âm thanh với nhiều giọng đọc AI từ nhiều nhà cung cấp" (cơ chế + liệt kê nguồn)
-✗ "Tối ưu truy vấn Google bằng AI ngay trước khi tìm kiếm" (mơ hồ — "tối ưu" nghĩa là làm gì?)
-✗ "Soạn email bằng AI và gửi mã hóa bảo mật trong cùng một ứng dụng" (liệt kê feature, không rõ tension/outcome)
-✗ "Chuyển văn bản thành tệp âm thanh bằng 800+ giọng AI từ Google, Amazon, IBM và Microsoft." (quá nhiều thông số, có dấu chấm)
-
+Mô tả siêu ngắn, tập trung vào outcome
+sau khi đọc người dùng se biết được ngay công cụ ấy giúp gì cho họ
+**TỰ KIỂM TRA (Self-Check):**
+Trước khi đưa ra kết quả, hãy tự hỏi:
+1. Đọc lên nghe có tự nhiên như câu nói thật không?
+2. Câu này đang mô tả kết quả cuối cùng hay chỉ đang kể lể cơ chế hoạt động?
+3. Có từ nào sáo rỗng hoặc quá nặng tính kỹ thuật không?
+(Nếu câu trả lời chưa đạt, hãy tự động viết lại).
 
 --------------------------------------------------
 
@@ -139,16 +98,17 @@ Ví dụ:
 --------------------------------------------------
 
 3. description ( ):
-   Một bài đánh giá, đi thẳng vào vấn đề. Giả định người đọc đã biết công cụ LÀ GÌ qua phần `whatis`.
+   Một bài đánh giá, Giả định người đọc đã biết công cụ LÀ GÌ qua phần `whatis`.
    độ dài có thể doa động từ 60- 200 từ tùy thuộc vào nội dung thực tế tính năng
    Việc của bạn ở đây là đưa ra NHẬN ĐỊNH: dùng có đáng không, làm tốt đến đâu, hợp với ai?
 
-   Cần nói được (gói gọn lại, đừng liệt kê khô khan):
+   Cần nói được (đừng liệt kê khô khan):
    - Kết quả thực tế người dùng nhận được, thật cụ thể (ví dụ: "rút ngắn việc dựng video từ vài giờ xuống vài phút"). Cụ thể, không nói chung chung.
    - 1-2 điểm mạnh có thật (bỏ qua kiểu khen sáo rỗng như "dễ dùng").
    - Định vị nhanh so với 1-2 đối thủ có thật, và công cụ này hợp nhất với ai.
 
    Không được:
+   - mở đầu câu bằng : tóm tăt ngắn gọn..., hay điểm ăn tiền nhất ...
    - Giải thích lại công cụ là gì hay hoạt động ra sao — phần đó đã có trong `whatis`.
    - Nhắc đến giá, gói cước hay chi phí.
    - Dùng từ ngữ quảng cáo.
@@ -159,20 +119,20 @@ Ví dụ:
 --------------------------------------------------
 
 4. howToUse (40-70 từ):
-   Hướng dẫn người mới bắt đầu, từng bước một — từ con số 0 đến khi có kết quả đầu tiên.
-   Trả lời: "Tôi vừa đăng ký xong. Giờ làm gì?"
+   Mục tiêu:
+Mô tả workflow sử dụng thực tế.
+hay lưu ý những điểm cần chú ý khi dùng thực tế nếu có
+Format:
+- workflow đơn giản → đoạn văn
+- workflow nhiều bước → numbered list
 
-   Trình bày dưới dạng danh sách đánh số:
-   - Mỗi bước bắt đầu bằng một động từ (ví dụ: "Tải lên...", "Đặt câu hỏi...", "Xuất biểu đồ...").
-   - Mỗi bước là MỘT hành động cụ thể — không có bước mơ hồ kiểu "khám phá các tính năng".
-   - Dùng tên tính năng thật nếu bạn chắc chắn; nếu không, mô tả hành động một cách chung chung.
-   - 3-5 bước, ngôn ngữ đời thường, dễ hiểu với người chưa từng dùng.
+Rules:
+- mỗi bước = một action
+- có action + result
+- cụ thể người dùng làm gì
+- không viết mơ hồ kiểu “cấu hình”, “thiết lập”
+_không lặp ý giữa các bước
 
-   Ví dụ tham khảo phong cách (chỉnh lại cho đúng công cụ thực tế):
-   1. Tải lên file dữ liệu (CSV, Excel) hoặc kết nối trực tiếp với cơ sở dữ liệu của bạn.
-   2. Đặt câu hỏi về dữ liệu bằng ngôn ngữ tự nhiên ngay trong Data Hub.
-   3. Để AI phân tích và tự động tạo biểu đồ, dashboard từ kết quả.
-   4. Chia sẻ hoặc dùng dashboard để theo dõi hiệu suất.
 
 --------------------------------------------------
 
