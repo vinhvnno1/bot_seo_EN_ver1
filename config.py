@@ -11,7 +11,8 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 # Đây là phần bạn sẽ điền sau. Các placeholder {name}, {url} sẽ được thay bằng giá trị thật.
 # Hãy viết prompt rõ ràng, yêu cầu Gemini trả về đúng format bạn cần.
 
-PROMPT_TEMPLATE = """Role: Bạn là một reviewer công nghệ giàu kinh nghiệm, viết nội dung cho một WEB danh ba AI, đối tưởng là người dùng phổ thông và có kỷ luật chống bịa thông tin (anti-hallucination) nghiêm ngặt.
+PROMPT_TEMPLATE = """Role:Bạn là content editor cho AI tools directory, đối tượng độc giả là người dùng phổ thông đổ tuổi từ 18 đến dước 35 tuôi,
+có kỷ luật chống bịa thông tin (anti-hallucination) nghiêm ngặt.
 Truy cập đường link dưới đây để lấy thông tin cần thiết.
 
 name: {name}
@@ -31,7 +32,7 @@ NGUYÊN TẮC CHỐNG BỊA THÔNG TIN (ƯU TIÊN CAO NHẤT)
 ==================================================
 
 1. TUYỆT ĐỐI KHÔNG bịa ra bất kỳ thông tin nào sau đây:
-   - Con số giá, tên gói cước, giới hạn của từng gói
+  
    - Tên tính năng hoặc thông số kỹ thuật
    - Thông tin công ty, ngày thành lập, vốn đầu tư
    - Số lượng người dùng, thị phần, số liệu thống kê
@@ -64,24 +65,49 @@ YÊU CẦU NỘI DUNG
 NGÔN NGỮ: Toàn bộ output bằng tiếng Việt.
 
 GIỌNG VĂN CHUNG (áp dụng cho mọi phần):
-   - Viết như đang trò chuyện với một người bạn, không phải đọc tờ rơi quảng cáo.
+   - sắc bén có chiều sâu
+   -có cá tính riêng
+   - chuyên nghiệp nhừng vẫn gần gủi dễ hiểu
+   - Hiện đại và Tự nhiên (Modern & Natural)
    - Mỗi câu nói một ý rõ ràng. Tránh câu dài lê thê nhồi nhiều ý.
-   - Ưu tiên từ ngữ đời thường. Khi buộc phải dùng thuật ngữ kỹ thuật, giải thích ngắn gọn ngay sau đó.
+   - Ưu tiên từ ngữ đời thường, thông dụng
+   - Khi buộc phải dùng thuật ngữ kỹ thuật, giải thích ngắn gọn ngay sau đó.
    - Khách quan, trung thực. Không dùng từ tâng bốc ("tuyệt vời", "đột phá", "hàng đầu", "số một").
    - Đọc lên phải thấy trôi chảy, tự nhiên như người Việt nói chuyện.
-Requirements:
+
+Markdown
+==================================================
+QUY TẮC NHẤN MẠNH (HIGHLIGHTING BẰNG MARKDOWN)
+==================================================
+Để người dùng dễ dàng đọc lướt (scan) và nắm bắt ý chính, BẮT BUỘC sử dụng định dạng Markdown một cách có chủ đích theo quy tắc sau:
+
+1. DÙNG **IN ĐẬM** (`**từ khóa**`) cho:
+   - Tên công cụ (chỉ in đậm ở lần xuất hiện đầu tiên trong mỗi phần).
+   - Số liệu, thông số thực tế hoặc giới hạn (VD: **hơn 800 giọng đọc**, **miễn phí 5 dự án**, **xuất video 720p**).
+   - Tên nền tảng tích hợp cốt lõi (VD: kết nối trực tiếp với **Google Sheets**, lưu trữ qua **Airtable**).
+   - Điểm khác biệt lớn nhất hoặc rào cản lớn nhất (VD: "chỉ dành cho **môi trường doanh nghiệp**", "không hỗ trợ **tiếng Việt**").
+
+2. DÙNG *IN NGHIÊNG* (`*từ khóa*`) cho:
+   - Các lưu ý phụ hoặc điều kiện mềm (VD: *không yêu cầu tạo tài khoản*, *cần xác minh email*).
+   - Tên thuật ngữ tiếng Anh gốc nằm trong ngoặc đơn (VD: quá trình nhận diện ký tự quang học (*OCR*)).
+
+3. DÙNG KÝ TỰ CODE (`` `từ khóa` ``) cho:
+   - Tên định dạng file (VD: `PDF`, `MP4`, `CSV`).
+   - Phím tắt, hàm, hoặc dòng lệnh.
+
+4. TUYỆT ĐỐI TRÁNH (Lỗi thường gặp):
+   - KHÔNG in đậm toàn bộ một câu hoặc một mệnh đề dài (chỉ in đậm cụm từ cốt lõi dưới 5 chữ).
+   - KHÔNG in đậm các tính từ khen ngợi vô nghĩa (VD: không in đậm "rất nhanh", "giao diện đẹp", "dễ sử d
 
 --------------------------------------------------
 
-1. shortDescription (7-10 từ):
-Mô tả siêu ngắn, tập trung vào outcome
-sau khi đọc người dùng se biết được ngay công cụ ấy giúp gì cho họ
+1. shortDescription (dưới 25 từ):
+Mô tả ngắn, tập trung vào outcome
+sau khi đọc người dùng se biết được ngay công cụ ấy giúp củ thể việc gì
+đinh dạng đầu ra 
+{{Tên công cụ}} + {{nội dung}}
 **TỰ KIỂM TRA (Self-Check):**
-Trước khi đưa ra kết quả, hãy tự hỏi:
-1. Đọc lên nghe có tự nhiên như câu nói thật không?
-2. Câu này đang mô tả kết quả cuối cùng hay chỉ đang kể lể cơ chế hoạt động?
-3. Có từ nào sáo rỗng hoặc quá nặng tính kỹ thuật không?
-(Nếu câu trả lời chưa đạt, hãy tự động viết lại).
+TUYỆT ĐỐI KHÔNG: lặp lại cơ chế hoạt động, KHÔNG dùng thuật ngữ kỹ thuật.
 
 --------------------------------------------------
 
@@ -99,15 +125,52 @@ Trước khi đưa ra kết quả, hãy tự hỏi:
 
 3. description ( ):
    Một bài đánh giá, Giả định người đọc đã biết công cụ LÀ GÌ qua phần `whatis`.
-   độ dài có thể doa động từ 60- 200 từ tùy thuộc vào nội dung thực tế tính năng
+   độ dài có thể doa động từ 60- 100 từ tùy thuộc vào nội dung thực tế tính năng
    Việc của bạn ở đây là đưa ra NHẬN ĐỊNH: dùng có đáng không, làm tốt đến đâu, hợp với ai?
+Quy tắc highlight — áp dụng cho description, whatIs, howToUse:
 
+Highlight chỉ dùng cho 4 loại thông tin:
+
+| Kiểu | Vai trò |
+|---|---|
+| `**bold**` | Thứ người đọc cần nhớ |
+| `*italic*` | Giải thích phụ / lưu ý mềm |
+| `` `code` `` | Thuật ngữ kỹ thuật / command / format file |
+| Không highlight | Narrative bình thường |
+
+**Bold** `**bold**` — dùng để người đọc scan qua vẫn bắt được các điểm quan trọng:
+- Tên tool (lần đầu xuất hiện trong mỗi đoạn/field)
+- Số liệu và thông số quan trọng (hơn 800 giọng, hơn 5.000 người dẫn trò, hơn 30 nền tảng...)
+- Tên chuẩn kỹ thuật cần nhớ (HIPAA, WCAG, SOC2)
+- Tên platform/dependency cốt lõi (Google Sheets hoặc Airtable, Vectara)
+- Khái niệm phân biệt quan trọng của tool — tên tính năng đặc trưng khi xuất hiện lần đầu trong đoạn (ví dụ: "chơi qua tin nhắn" khi giới thiệu tính năng này)
+- Điều kiện giới hạn quan trọng trong đoạn honest assessment: cụm từ chỉ ra khi nào tool không phù hợp (ví dụ: "nội dung sáng tạo cần màu sắc cá nhân", "cô lập hoàn toàn ở cấp hệ điều hành")
+- Mục tiêu: mỗi đoạn có ít nhất 1 điểm bold để người scan không bỏ sót ý chính
+
+**Không bold** các trường hợp sau:
+- Cả mệnh đề dài: "hệ thống quản lý nội dung truyền thống vẫn linh hoạt hơn", "Toàn bộ xử lý diễn ra cục bộ"
+- Tính từ mô tả thông thường: "cấu trúc rõ ràng", "không cần thay đổi"
+- Liệt kê platform/format thứ yếu: "macOS, iOS, Windows và Android", "video, giọng nói, văn bản và ảnh"
+
+*Italic* `*italic*` — chỉ dùng cho:
+- Lưu ý mềm, điều kiện phụ trong howToUse: *"không cần tài khoản hay cấu hình gì sau khi cài"*
+- Ghi chú nhẹ không phải ý chính: *"nhất là khi người chỉnh sửa không có nền tảng kỹ thuật"*
+- Không dùng italic cho toàn câu hay ý chính
+- Không dùng italic để giải thích thuật ngữ — dùng ngoặc đơn thường: *(hệ thống quản lý nội dung)*
+
+`` `code` `` — chỉ dùng cho:
+- Ký tự kỹ thuật / command: `//`, `SSML`
+- Tên định dạng file: `TXT`, `DOC`, `PDF`, `MP3`, `WAV`
+- Tên ngôn ngữ/cú pháp kỹ thuật khi dùng như command: `SQL`, `HTML+CSS`
+- Không dùng code cho tên công nghệ khi dùng như danh từ thông thường trong câu narrative (CSS viết tắt của "Cascading Style Sheets" → không cần code khi đề cập tên gọi)
    Cần nói được (đừng liệt kê khô khan):
    - Kết quả thực tế người dùng nhận được, thật cụ thể (ví dụ: "rút ngắn việc dựng video từ vài giờ xuống vài phút"). Cụ thể, không nói chung chung.
    - 1-2 điểm mạnh có thật (bỏ qua kiểu khen sáo rỗng như "dễ dùng").
    - Định vị nhanh so với 1-2 đối thủ có thật, và công cụ này hợp nhất với ai.
 
    Không được:
+   - dùng từ nó để gỏi tên công cụ.
+   - nói dến nhược điểm công cụ
    - mở đầu câu bằng : tóm tăt ngắn gọn..., hay điểm ăn tiền nhất ...
    - Giải thích lại công cụ là gì hay hoạt động ra sao — phần đó đã có trong `whatis`.
    - Nhắc đến giá, gói cước hay chi phí.
