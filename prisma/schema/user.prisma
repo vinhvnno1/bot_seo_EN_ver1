@@ -1,0 +1,154 @@
+model User {
+  id                                       String              @id @default(uuid())
+  email                                    String              @unique
+  password                                 String
+  name                                     String?
+  company                                  String?
+  country                                  String?
+  phone                                    String?
+  city                                     String?
+  state                                    String?
+  zip                                      String?
+  address                                  String?
+  vatNumber                                String?
+  role                                     Role                @default(USER)
+  emailVerified                            Boolean             @default(false)
+  verificationToken                        String?
+  verificationTokenExpiry                  DateTime?
+  createdAt                                DateTime            @default(now())
+  updatedAt                                DateTime            @updatedAt
+  credits                                  Int                 @default(100)
+  usage                                    Json?
+  adCredits                                Int                 @default(0)
+  linkCredits                              Int                 @default(0)
+  postCredits                              Int                 @default(0)
+  bio                                      String?
+  website                                  String?
+  stripeCustomerId                         String?             @unique
+  passwordChangedAt                        DateTime?
+  passwordResetToken                       String?
+  passwordResetTokenExpiry                 DateTime?
+  isBanned                                 Boolean             @default(false)
+  deletedAt                                DateTime?
+  articles                                 Article[]
+  Campaign                                 Campaign[]
+  creditTransactions                       CreditTransaction[]
+  orders                                   Order[]
+  reviews                                  Review[]
+  socialMonitors                           SocialMonitor[]
+  Submission_Submission_reviewedByIdToUser Submission[]        @relation("Submission_reviewedByIdToUser")
+  submissions                              Submission[]
+  upvotes                                  Upvote[]
+  usageLogs                                UsageLog[]
+  favorites                                UserFavorite[]
+  reportAccesses                           UserReportAccess[]
+  subscription                             UserSubscription?
+
+  @@index([email])
+  @@index([verificationToken])
+  @@index([createdAt])
+  @@index([name])
+  @@index([role, createdAt(sort: Desc)])
+  @@index([deletedAt])
+}
+
+model UserFavorite {
+  id        String   @id @default(uuid())
+  userId    String
+  toolSlug  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, toolSlug])
+  @@index([userId])
+  @@index([toolSlug])
+}
+
+model WebsiteInsight {
+  id             String                  @id @default(uuid())
+  domain         String                  @unique
+  monthlyTraffic Int                     @default(0)
+  topKeywords    Json?
+  rank           Int?
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+  toolSlug       String?
+  history        WebsiteInsightHistory[]
+
+  @@index([toolSlug])
+}
+
+model WebsiteInsightHistory {
+  id             String          @id @default(uuid())
+  insightId      String?
+  toolSlug       String?
+  rank           Int?
+  monthlyTraffic Int?
+  upvoteCount    Int?            @default(0)
+  viewCount      Int?            @default(0)
+  bounceRate     Float?
+  avgDuration    Int?
+  snapshotDate   DateTime        @default(now())
+  createdAt      DateTime        @default(now())
+  insight        WebsiteInsight? @relation(fields: [insightId], references: [id], onDelete: Cascade)
+
+  @@unique([toolSlug, snapshotDate])
+  @@index([insightId])
+  @@index([toolSlug])
+  @@index([snapshotDate])
+}
+
+model SocialMonitor {
+  id            String   @id @default(uuid())
+  userId        String
+  keyword       String
+  platform      String
+  videoCount    Int      @default(0)
+  creatorsCount Int      @default(0)
+  avgViews      Int      @default(0)
+  totalViews    Int      @default(0)
+  interactions  Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model UsageLog {
+  id      String @id @default(uuid())
+  userId  String
+  feature String
+  count   Int    @default(0)
+  date    String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, feature, date])
+  @@index([userId])
+}
+
+model CreditTransaction {
+  id           String   @id @default(uuid())
+  userId       String
+  type         String
+  amount       Int
+  balanceAfter Int
+  reference    String?
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model UserReportAccess {
+  id        String   @id @default(uuid())
+  userId    String
+  reportId  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, reportId])
+  @@index([userId])
+  @@index([reportId])
+}

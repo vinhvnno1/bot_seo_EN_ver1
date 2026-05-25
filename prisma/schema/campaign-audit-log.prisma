@@ -1,0 +1,17 @@
+model CampaignAuditLog {
+  id         String   @id @default(uuid())
+  campaignId String
+  type       String
+  fromValue  String?
+  toValue    String?
+  metadata   Json?
+  note       String?
+  actorId    String?
+  actorRole  String?  @default("SYSTEM")
+  createdAt  DateTime @default(now())
+  Campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+  @@index([createdAt])
+  @@index([type])
+}

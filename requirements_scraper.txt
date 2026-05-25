@@ -1,0 +1,31 @@
+# ─────────────────────────────────────────────────────────────
+# requirements_scraper.txt
+# AI Tool scraper – theresanaiforthat.com
+# Install: pip install -r requirements_scraper.txt
+# After install, run once: playwright install chromium
+# ─────────────────────────────────────────────────────────────
+
+# Browser automation
+playwright>=1.44.0
+
+# Stealth patch – hides Playwright fingerprints from CF / bot-detection
+playwright-stealth>=1.0.6
+
+# Data validation & schema
+pydantic>=2.7.0
+
+# LLM gateway (supports OpenAI, Gemini, Claude, etc. via one API)
+litellm>=1.40.0
+
+# ─────────────────────────────────────────────────────────────
+# Optional but recommended
+# ─────────────────────────────────────────────────────────────
+
+# Needed if LLM_MODEL is an OpenAI model (gpt-4o-mini, gpt-4o, etc.)
+openai>=1.30.0
+
+# Needed if LLM_MODEL is a Google model (gemini/gemini-1.5-flash, etc.)
+# google-generativeai>=0.5.0
+
+# Needed if LLM_MODEL is an Anthropic model (claude-haiku-4-5, etc.)
+# anthropic>=0.28.0

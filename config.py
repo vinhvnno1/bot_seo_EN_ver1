@@ -65,8 +65,9 @@ YÊU CẦU NỘI DUNG
 NGÔN NGỮ: Toàn bộ output bằng tiếng Việt.
 
 GIỌNG VĂN CHUNG (áp dụng cho mọi phần):
+   - phù hợp tuổi teen
    - sắc bén có chiều sâu
-   -có cá tính riêng
+   - có cá tính riêng
    - chuyên nghiệp nhừng vẫn gần gủi dễ hiểu
    - Hiện đại và Tự nhiên (Modern & Natural)
    - Mỗi câu nói một ý rõ ràng. Tránh câu dài lê thê nhồi nhiều ý.
@@ -96,11 +97,10 @@ D. YÊU CẦU TỪNG TRƯỜNG
 
 1. shortDescription (dưới 25 từ):
 Mô tả ngắn, tập trung vào outcome
-Markdown highlight.
 sau khi đọc người dùng sẽ biết được ngay công cụ ấy giúp củ thể việc gì
 đinh dạng đầu ra 
 {{Tên công cụ}} + {{nội dung}}
-
+không có từ "giúp bạn" trong output
 TUYỆT ĐỐI KHÔNG: lặp lại cơ chế hoạt động, KHÔNG dùng thuật ngữ kỹ thuật.
 không dùng từ sáo rộng quảng cáo
 --------------------------------------------------
@@ -142,29 +142,30 @@ Highlight chỉ dùng cho 4 loại thông tin:
    Mục tiêu:
 Mô tả workflow sử dụng thực tế.
 hay lưu ý những điểm cần chú ý khi dùng thực tế nếu có
-Format:
-- workflow đơn giản → đoạn văn
-- workflow nhiều bước → numbered list
-
-Rules:
-- mỗi bước = một action
-- có action + result
-- cụ thể người dùng làm gì
-- không viết mơ hồ kiểu “cấu hình”, “thiết lập”
-_không lặp ý giữa các bước
-
-
+   - Workflow đơn giản → một đoạn văn. Workflow nhiều bước → numbered list (dùng \n để xuống dòng).
+   - Mỗi bước = một hành động, có hành động + kết quả, nói cụ thể người dùng làm gì.
+   - KHÔNG viết mơ hồ kiểu "cấu hình", "thiết lập". Không lặp ý giữa các bước.
 --------------------------------------------------
 
 5. coreFeatures (danh sách chuỗi):
-   3-7 tính năng cốt lõi của công cụ. Mỗi tính năng viết thành một cụm ngắn gọn, dễ hiểu.
-
+   - Mỗi phần tử là một TÍNH NĂNG công cụ CÓ — tức công cụ làm được gì về mặt kỹ thuật.
+   - Dạng viết: "Tên tính năng ngắn: mô tả 1 câu công cụ làm gì".
+     VD: "Chuyển văn bản thành giọng nói: dán bài viết vào, nhận lại file audio".
+   - Phần tên tính năng trước dấu ":" viết gọn 2–5 từ.
+   - Chỉ liệt kê tính năng có trong nguồn. Không bịa, không gộp nhiều tính năng vào một dòng.
+   - KHÔNG dùng Markdown highlight ở trường này.
+   - không highlight bất kỳ chữ nào trong đây
 6. useCases (danh sách chuỗi):
-   3-5 tình huống chính người ta dùng công cụ này để làm gì. Diễn đạt theo góc nhìn người dùng.
-
+    - Tình huống chính người ta dùng công cụ để làm gì, viết theo góc nhìn người dùng.
+   - PHÂN BIỆT với coreFeatures:
+     coreFeatures = công cụ LÀM ĐƯỢC GÌ (góc nhìn tính năng).
+     useCases = người dùng DÙNG ĐỂ LÀM GÌ (góc nhìn mục đích, tình huống thực tế).
+     VD coreFeatures: "Tách nền ảnh tự động". VD useCases tương ứng: "Dân bán hàng online tách nền ảnh sản phẩm để đăng shop".
+   - Không lặp lại nguyên văn các mục trong coreFeatures.
+   không highlight bất kỳ chữ nào trong đây
 7. faq (danh sách object):
    2-3 câu hỏi thường gặp, kèm câu trả lời rõ ràng, đi thẳng vào trọng tâm. Viết câu hỏi như cách người dùng thật sẽ hỏi.
-
+   không highlight bất kỳ chữ nào trong đây
 ==================================================
 ĐỊNH DẠNG OUTPUT (BẮT BUỘC)
 ==================================================

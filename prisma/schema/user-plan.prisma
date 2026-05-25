@@ -1,0 +1,39 @@
+model UserPlan {
+  id                   String             @id @default(uuid())
+  name                 String
+  slug                 String             @unique
+  price                Float              @default(0)
+  currency             String             @default("USD")
+  billingCycle         BillingCycle
+  websiteInsightsLimit Int                @default(100)
+  socialListeningLimit Int                @default(1)
+  features             Json?              @default("[]")
+  isActive             Boolean            @default(true)
+  sortOrder            Int                @default(0)
+  stripePriceId        String?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  subscriptions        UserSubscription[]
+}
+
+model UserSubscription {
+  id                   String             @id @default(uuid())
+  userId               String             @unique
+  planId               String
+  stripeSubscriptionId String?            @unique
+  stripeCustomerId     String?
+  status               SubscriptionStatus
+  lockedPrice          Float
+  lockedInsightsLimit  Int
+  lockedSocialLimit    Int
+  currentPeriodStart   DateTime?
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  plan                 UserPlan           @relation(fields: [planId], references: [id])
+  user                 User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([planId])
+  @@index([status])
+}

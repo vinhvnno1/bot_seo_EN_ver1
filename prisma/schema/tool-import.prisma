@@ -1,0 +1,30 @@
+model ToolImportFile {
+  id               String           @id @default(uuid())
+  filename         String
+  storedPath       String
+  uploadedBy       String
+  status           ToolImportStatus @default(PENDING)
+  totalRows        Int?
+  validRows        Int?
+  invalidRows      Int?
+  importedCount    Int?
+  failedCount      Int?
+  validationErrors Json?
+  importErrors     Json?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([uploadedBy])
+  @@index([status])
+  @@index([createdAt])
+  @@map("ToolImportFile")
+}
+
+enum ToolImportStatus {
+  PENDING
+  VALIDATING
+  VALIDATED
+  IMPORTING
+  DONE
+  ERROR
+}

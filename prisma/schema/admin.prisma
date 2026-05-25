@@ -1,0 +1,66 @@
+model AdminSettings {
+  id               String   @id @default(uuid())
+  pricingSubmit    Float    @default(0)
+  pricingAdvertise Float    @default(0)
+  pricingGuestPost Float    @default(0)
+  pricingUpdateAI  Float    @default(0)
+  currency         String   @default("USD")
+  paymentMethods   Json
+  siteSettings     Json
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  footerData       Json?
+  legalPages       Json?
+  pricingBusiness  Float    @default(0)
+  pricingSubmitGPT Float    @default(0)
+  creditConfig     Json?
+}
+
+model AdminSettingsHistory {
+  id        String   @id @default(uuid())
+  adminId   String?
+  action    String   @default("UPDATE")
+  changes   Json?
+  snapshot  Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([adminId])
+}
+
+/// Navigation click tracking — records every internal link click
+/// that carries a ?ref= parameter so we can analyse traffic sources.
+model NavClick {
+  id        String   @id @default(uuid())
+  /// Source identifier — where the click originated (e.g. header_nav, footer, tool-detail)
+  source    String
+  /// Destination path (e.g. /en/tool/chatgpt)
+  path      String
+  /// Locale at the time of the click
+  locale    String   @default("en")
+  /// Anonymous session token (set client-side, no PII)
+  sessionId String?
+  /// User-Agent (truncated to 200 chars for debugging)
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([source])
+  @@index([createdAt])
+  @@index([path])
+}
+
+model CreditPackage {
+  id            String   @id @default(uuid())
+  packageType   String
+  title         String
+  credits       Int
+  price         Float
+  stripePriceId String
+  isPopular     Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([packageType])
+  @@index([isActive])
+}

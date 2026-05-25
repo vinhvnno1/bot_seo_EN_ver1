@@ -1,0 +1,36 @@
+model Submission {
+  id                                 String         @id @default(uuid())
+  userId                             String
+  type                               SubmissionType
+  paymentStatus                      PaymentStatus  @default(UNPAID)
+  paymentMethod                      PaymentMethod?
+  paymentId                          String?
+  amount                             Float          @default(0)
+  currency                           String         @default("USD")
+  toolName                           String
+  toolDescription                    String
+  toolUrl                            String
+  toolCategory                       String
+  toolLogo                           String?
+  toolTags                           String[]       @default([])
+  advertiseDetails                   Json?
+  reviewedById                       String?
+  reviewedAt                         DateTime?
+  adminNotes                         String?
+  rejectionReason                    String?
+  createdAt                          DateTime       @default(now())
+  updatedAt                          DateTime       @updatedAt
+  businessDetails                    Json?
+  gptDetails                         Json?
+  deletedAt                          DateTime?
+  status                             String         @default("PENDING")
+  User_Submission_reviewedByIdToUser User?          @relation("Submission_reviewedByIdToUser", fields: [reviewedById], references: [id])
+  user                               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([type])
+  @@index([paymentStatus])
+  @@index([createdAt])
+  @@index([deletedAt])
+}

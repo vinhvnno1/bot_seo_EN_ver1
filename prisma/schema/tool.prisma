@@ -1,0 +1,43 @@
+model ToolStatLog {
+  id             String @id @default(uuid())
+  toolId         String
+  date           String
+  impressions    Int    @default(0)
+  clicksOrganic  Int    @default(0)
+  clicksPaid     Int    @default(0)
+  localeStats    Json?  @default("{}")
+  totalTimeSpent Int    @default(0)
+
+  @@unique([toolId, date])
+  @@index([toolId])
+  @@index([date])
+}
+
+model ToolAnalyticsData {
+  id                           String   @id @default(uuid())
+  toolSlug                     String   @unique
+  monthlyVisits                Float?
+  trafficVisits                Json?
+  trafficSources               Json?
+  engagement                   Json?
+  paidKeywords                 Json?
+  organicKeywords              Json?
+  geography                    Json?
+  globalRanking                Int?
+  highestTrafficCountry        Int?
+  highestTrafficCountryRanking Int?
+  category                     String?
+  categoryRanking              Int?
+  hasGaToken                   Boolean?
+  privacyStatus                String?
+  relatedApps                  Json?
+  employeeRange                String?
+  createdAt                    DateTime @default(now())
+  updatedAt                    DateTime @updatedAt
+  desktopVsMobile              Json?
+  growthMetrics                Json?
+  similarSites                 Json?
+  yearFounded                  String?
+
+  @@index([toolSlug])
+}

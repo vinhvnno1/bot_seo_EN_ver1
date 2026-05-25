@@ -1,0 +1,87 @@
+model AINews {
+  id               String         @id @default(uuid())
+  title            String
+  slug             String
+  locale           String         @default("en")
+  content          String
+  excerpt          String?
+  featuredImage    String?
+  publishedAt      DateTime?
+  masterCategoryId String
+  subCategoryId    String?
+  seoTitle         String?
+  seoDescription   String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  status           String         @default("PENDING")
+  masterCategory   MasterCategory @relation(fields: [masterCategoryId], references: [id])
+  subCategory      SubCategory?   @relation(fields: [subCategoryId], references: [id])
+  AINewsTag        AINewsTag[]    @relation("AINewsToAINewsTag")
+
+  @@unique([slug, locale])
+  @@index([masterCategoryId])
+  @@index([subCategoryId])
+  @@index([publishedAt])
+  @@index([status, locale])
+}
+
+model MasterCategory {
+  id            String        @id @default(uuid())
+  name          String
+  slug          String        @unique
+  locale        String        @default("en")
+  description   String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  news          AINews[]
+  subCategories SubCategory[]
+
+  @@unique([slug, locale])
+  @@index([locale])
+}
+
+model SubCategory {
+  id               String         @id @default(uuid())
+  name             String
+  slug             String
+  locale           String         @default("en")
+  description      String?
+  masterCategoryId String
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  news             AINews[]
+  masterCategory   MasterCategory @relation(fields: [masterCategoryId], references: [id], onDelete: Cascade)
+
+  @@unique([slug, masterCategoryId, locale])
+  @@index([masterCategoryId])
+  @@index([locale])
+}
+
+model AINewsTag {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  locale    String   @default("en")
+  createdAt DateTime @default(now())
+  updatedAt DateTime
+  AINews    AINews[] @relation("AINewsToAINewsTag")
+
+  @@unique([slug, locale])
+  @@index([locale])
+}
+
+model Article {
+  id         String   @id @default(uuid())
+  title      String
+  slug       String   @unique
+  content    String
+  coverImage String?
+  excerpt    String?
+  published  Boolean  @default(false)
+  metaTitle  String?
+  metaDesc   String?
+  authorId   String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  author     User     @relation(fields: [authorId], references: [id])
+}

@@ -1,0 +1,22 @@
+model AIModel {
+  id                 String    @id @default(uuid())
+  slug               String    @unique
+  name               String
+  description        String?
+  provider           String
+  architecture       String?
+  contextWindow      Int?
+  parameters         String?
+  trainingDataCutoff DateTime?
+  releaseDate        DateTime?
+  costPer1kTokens    Float?
+  website            String?
+  logoUrl            String?
+  isPublished        Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([slug])
+  @@index([provider])
+  @@index([createdAt])
+}

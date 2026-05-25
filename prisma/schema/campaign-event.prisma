@@ -1,0 +1,15 @@
+model CampaignEvent {
+  id         String   @id @default(uuid())
+  campaignId String
+  eventType  String
+  placement  String
+  sessionId  String?
+  locale     String   @default("en")
+  createdAt  DateTime @default(now())
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+  @@index([eventType])
+  @@index([placement])
+  @@index([createdAt])
+}

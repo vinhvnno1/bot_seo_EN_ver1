@@ -1,0 +1,167 @@
+  // AR locale relations
+  ownedTools_ar      Tool_ar[]    @relation("Tool_ar_owner")
+  favoriteTools_ar   Tool_ar[]    @relation("UserFavorites_ar")
+  upvotes_ar         Upvote_ar[]  @relation("Upvote_ar_user")
+  reviews_ar         Review_ar[]  @relation("Review_ar_user")
+
+  // CS locale relations
+  ownedTools_cs      Tool_cs[]    @relation("Tool_cs_owner")
+  favoriteTools_cs   Tool_cs[]    @relation("UserFavorites_cs")
+  upvotes_cs         Upvote_cs[]  @relation("Upvote_cs_user")
+  reviews_cs         Review_cs[]  @relation("Review_cs_user")
+
+  // DA locale relations
+  ownedTools_da      Tool_da[]    @relation("Tool_da_owner")
+  favoriteTools_da   Tool_da[]    @relation("UserFavorites_da")
+  upvotes_da         Upvote_da[]  @relation("Upvote_da_user")
+  reviews_da         Review_da[]  @relation("Review_da_user")
+
+  // DE locale relations
+  ownedTools_de      Tool_de[]    @relation("Tool_de_owner")
+  favoriteTools_de   Tool_de[]    @relation("UserFavorites_de")
+  upvotes_de         Upvote_de[]  @relation("Upvote_de_user")
+  reviews_de         Review_de[]  @relation("Review_de_user")
+
+  // EN locale relations
+  ownedTools_en      Tool_en[]    @relation("Tool_en_owner")
+  favoriteTools_en   Tool_en[]    @relation("UserFavorites_en")
+  upvotes_en         Upvote_en[]  @relation("Upvote_en_user")
+  reviews_en         Review_en[]  @relation("Review_en_user")
+
+  // ES locale relations
+  ownedTools_es      Tool_es[]    @relation("Tool_es_owner")
+  favoriteTools_es   Tool_es[]    @relation("UserFavorites_es")
+  upvotes_es         Upvote_es[]  @relation("Upvote_es_user")
+  reviews_es         Review_es[]  @relation("Review_es_user")
+
+  // FI locale relations
+  ownedTools_fi      Tool_fi[]    @relation("Tool_fi_owner")
+  favoriteTools_fi   Tool_fi[]    @relation("UserFavorites_fi")
+  upvotes_fi         Upvote_fi[]  @relation("Upvote_fi_user")
+  reviews_fi         Review_fi[]  @relation("Review_fi_user")
+
+  // FIL locale relations
+  ownedTools_fil      Tool_fil[]    @relation("Tool_fil_owner")
+  favoriteTools_fil   Tool_fil[]    @relation("UserFavorites_fil")
+  upvotes_fil         Upvote_fil[]  @relation("Upvote_fil_user")
+  reviews_fil         Review_fil[]  @relation("Review_fil_user")
+
+  // FR locale relations
+  ownedTools_fr      Tool_fr[]    @relation("Tool_fr_owner")
+  favoriteTools_fr   Tool_fr[]    @relation("UserFavorites_fr")
+  upvotes_fr         Upvote_fr[]  @relation("Upvote_fr_user")
+  reviews_fr         Review_fr[]  @relation("Review_fr_user")
+
+  // HE locale relations
+  ownedTools_he      Tool_he[]    @relation("Tool_he_owner")
+  favoriteTools_he   Tool_he[]    @relation("UserFavorites_he")
+  upvotes_he         Upvote_he[]  @relation("Upvote_he_user")
+  reviews_he         Review_he[]  @relation("Review_he_user")
+
+  // HI locale relations
+  ownedTools_hi      Tool_hi[]    @relation("Tool_hi_owner")
+  favoriteTools_hi   Tool_hi[]    @relation("UserFavorites_hi")
+  upvotes_hi         Upvote_hi[]  @relation("Upvote_hi_user")
+  reviews_hi         Review_hi[]  @relation("Review_hi_user")
+
+  // ID locale relations
+  ownedTools_id      Tool_id[]    @relation("Tool_id_owner")
+  favoriteTools_id   Tool_id[]    @relation("UserFavorites_id")
+  upvotes_id         Upvote_id[]  @relation("Upvote_id_user")
+  reviews_id         Review_id[]  @relation("Review_id_user")
+
+  // IT locale relations
+  ownedTools_it      Tool_it[]    @relation("Tool_it_owner")
+  favoriteTools_it   Tool_it[]    @relation("UserFavorites_it")
+  upvotes_it         Upvote_it[]  @relation("Upvote_it_user")
+  reviews_it         Review_it[]  @relation("Review_it_user")
+
+  // JA locale relations
+  ownedTools_ja      Tool_ja[]    @relation("Tool_ja_owner")
+  favoriteTools_ja   Tool_ja[]    @relation("UserFavorites_ja")
+  upvotes_ja         Upvote_ja[]  @relation("Upvote_ja_user")
+  reviews_ja         Review_ja[]  @relation("Review_ja_user")
+
+  // KM locale relations
+  ownedTools_km      Tool_km[]    @relation("Tool_km_owner")
+  favoriteTools_km   Tool_km[]    @relation("UserFavorites_km")
+  upvotes_km         Upvote_km[]  @relation("Upvote_km_user")
+  reviews_km         Review_km[]  @relation("Review_km_user")
+
+  // KO locale relations
+  ownedTools_ko      Tool_ko[]    @relation("Tool_ko_owner")
+  favoriteTools_ko   Tool_ko[]    @relation("UserFavorites_ko")
+  upvotes_ko         Upvote_ko[]  @relation("Upvote_ko_user")
+  reviews_ko         Review_ko[]  @relation("Review_ko_user")
+
+  // LO locale relations
+  ownedTools_lo      Tool_lo[]    @relation("Tool_lo_owner")
+  favoriteTools_lo   Tool_lo[]    @relation("UserFavorites_lo")
+  upvotes_lo         Upvote_lo[]  @relation("Upvote_lo_user")
+  reviews_lo         Review_lo[]  @relation("Review_lo_user")
+
+  // MS locale relations
+  ownedTools_ms      Tool_ms[]    @relation("Tool_ms_owner")
+  favoriteTools_ms   Tool_ms[]    @relation("UserFavorites_ms")
+  upvotes_ms         Upvote_ms[]  @relation("Upvote_ms_user")
+  reviews_ms         Review_ms[]  @relation("Review_ms_user")
+
+  // NL locale relations
+  ownedTools_nl      Tool_nl[]    @relation("Tool_nl_owner")
+  favoriteTools_nl   Tool_nl[]    @relation("UserFavorites_nl")
+  upvotes_nl         Upvote_nl[]  @relation("Upvote_nl_user")
+  reviews_nl         Review_nl[]  @relation("Review_nl_user")
+
+  // NO locale relations
+  ownedTools_no      Tool_no[]    @relation("Tool_no_owner")
+  favoriteTools_no   Tool_no[]    @relation("UserFavorites_no")
+  upvotes_no         Upvote_no[]  @relation("Upvote_no_user")
+  reviews_no         Review_no[]  @relation("Review_no_user")
+
+  // PL locale relations
+  ownedTools_pl      Tool_pl[]    @relation("Tool_pl_owner")
+  favoriteTools_pl   Tool_pl[]    @relation("UserFavorites_pl")
+  upvotes_pl         Upvote_pl[]  @relation("Upvote_pl_user")
+  reviews_pl         Review_pl[]  @relation("Review_pl_user")
+
+  // PT locale relations
+  ownedTools_pt      Tool_pt[]    @relation("Tool_pt_owner")
+  favoriteTools_pt   Tool_pt[]    @relation("UserFavorites_pt")
+  upvotes_pt         Upvote_pt[]  @relation("Upvote_pt_user")
+  reviews_pt         Review_pt[]  @relation("Review_pt_user")
+
+  // RU locale relations
+  ownedTools_ru      Tool_ru[]    @relation("Tool_ru_owner")
+  favoriteTools_ru   Tool_ru[]    @relation("UserFavorites_ru")
+  upvotes_ru         Upvote_ru[]  @relation("Upvote_ru_user")
+  reviews_ru         Review_ru[]  @relation("Review_ru_user")
+
+  // SV locale relations
+  ownedTools_sv      Tool_sv[]    @relation("Tool_sv_owner")
+  favoriteTools_sv   Tool_sv[]    @relation("UserFavorites_sv")
+  upvotes_sv         Upvote_sv[]  @relation("Upvote_sv_user")
+  reviews_sv         Review_sv[]  @relation("Review_sv_user")
+
+  // TH locale relations
+  ownedTools_th      Tool_th[]    @relation("Tool_th_owner")
+  favoriteTools_th   Tool_th[]    @relation("UserFavorites_th")
+  upvotes_th         Upvote_th[]  @relation("Upvote_th_user")
+  reviews_th         Review_th[]  @relation("Review_th_user")
+
+  // TR locale relations
+  ownedTools_tr      Tool_tr[]    @relation("Tool_tr_owner")
+  favoriteTools_tr   Tool_tr[]    @relation("UserFavorites_tr")
+  upvotes_tr         Upvote_tr[]  @relation("Upvote_tr_user")
+  reviews_tr         Review_tr[]  @relation("Review_tr_user")
+
+  // VI locale relations
+  ownedTools_vi      Tool_vi[]    @relation("Tool_vi_owner")
+  favoriteTools_vi   Tool_vi[]    @relation("UserFavorites_vi")
+  upvotes_vi         Upvote_vi[]  @relation("Upvote_vi_user")
+  reviews_vi         Review_vi[]  @relation("Review_vi_user")
+
+  // ZH locale relations
+  ownedTools_zh      Tool_zh[]    @relation("Tool_zh_owner")
+  favoriteTools_zh   Tool_zh[]    @relation("UserFavorites_zh")
+  upvotes_zh         Upvote_zh[]  @relation("Upvote_zh_user")
+  reviews_zh         Review_zh[]  @relation("Review_zh_user")

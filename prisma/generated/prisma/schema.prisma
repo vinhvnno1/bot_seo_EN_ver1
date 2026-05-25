@@ -1,0 +1,1291 @@
+model Upvote {
+  id        String   @id @default(uuid())
+  userId    String
+  toolId    String
+  createdAt DateTime @default(now())
+  tool      Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, toolId])
+  @@index([toolId])
+  @@map("Upvote")
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  rating     Int      @default(5)
+  comment    String?
+  userId     String
+  toolId     String
+  locale     String   @default("en")
+  isVerified Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  status     String   @default("APPROVED")
+  tool       Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, toolId])
+  @@index([toolId])
+  @@index([status])
+  @@map("Review")
+}
+
+model AdminSettings {
+  id               String   @id @default(uuid())
+  pricingSubmit    Float    @default(0)
+  pricingAdvertise Float    @default(0)
+  pricingGuestPost Float    @default(0)
+  pricingUpdateAI  Float    @default(0)
+  currency         String   @default("USD")
+  paymentMethods   Json
+  siteSettings     Json
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  footerData       Json?
+  legalPages       Json?
+  pricingBusiness  Float    @default(0)
+  pricingSubmitGPT Float    @default(0)
+  creditConfig     Json?
+}
+
+model AdminSettingsHistory {
+  id        String   @id @default(uuid())
+  adminId   String?
+  action    String   @default("UPDATE")
+  changes   Json?
+  snapshot  Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([adminId])
+}
+
+/// Navigation click tracking — records every internal link click
+/// that carries a ?ref= parameter so we can analyse traffic sources.
+model NavClick {
+  id        String   @id @default(uuid())
+  /// Source identifier — where the click originated (e.g. header_nav, footer, tool-detail)
+  source    String
+  /// Destination path (e.g. /en/tool/chatgpt)
+  path      String
+  /// Locale at the time of the click
+  locale    String   @default("en")
+  /// Anonymous session token (set client-side, no PII)
+  sessionId String?
+  /// User-Agent (truncated to 200 chars for debugging)
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([source])
+  @@index([createdAt])
+  @@index([path])
+}
+
+model CreditPackage {
+  id            String   @id @default(uuid())
+  packageType   String
+  title         String
+  credits       Int
+  price         Float
+  stripePriceId String
+  isPopular     Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([packageType])
+  @@index([isActive])
+}
+
+model AdvertisePlan {
+  id           String   @id @default(uuid())
+  name         String
+  type         String
+  price        Float
+  currency     String   @default("USD")
+  clickTarget  Int?
+  description  String?
+  features     Json?
+  isActive     Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  /// Per-locale text: { "vi": { "name": "...", "description": "...", "features": [...] }, ... }
+  translations Json?
+
+  @@index([isActive])
+  @@index([sortOrder])
+}
+
+model AIModel {
+  id                 String    @id @default(uuid())
+  slug               String    @unique
+  name               String
+  description        String?
+  provider           String
+  architecture       String?
+  contextWindow      Int?
+  parameters         String?
+  trainingDataCutoff DateTime?
+  releaseDate        DateTime?
+  costPer1kTokens    Float?
+  website            String?
+  logoUrl            String?
+  isPublished        Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([slug])
+  @@index([provider])
+  @@index([createdAt])
+}
+
+model PageStatLog {
+  id             String   @id @default(uuid())
+  type           String
+  slug           String
+  date           String
+  views          Int      @default(0)
+  totalTimeSpent Int      @default(0)
+  localeStats    Json?    @default("{}")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([type, slug, date])
+  @@index([type, date])
+  @@index([date])
+  @@map("PageStatLog")
+}
+
+model Order {
+  id        String        @id @default(uuid())
+  userId    String
+  amount    Float
+  currency  String        @default("USD")
+  status    PaymentStatus @default(UNPAID)
+  type      OrderType
+  stripeId  String?       @unique
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  deletedAt DateTime?
+  invoices  Invoice[]
+  user      User          @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([deletedAt])
+}
+
+model Invoice {
+  id        String   @id @default(uuid())
+  orderId   String
+  url       String
+  createdAt DateTime @default(now())
+  order     Order    @relation(fields: [orderId], references: [id])
+}
+
+model ResearchReport {
+  id           String                      @id @default(uuid())
+  title        String
+  category     String
+  description  String?
+  releaseDate  DateTime
+  fileUrl      String
+  price        Float
+  isFree       Boolean                     @default(false)
+  createdAt    DateTime                    @default(now())
+  updatedAt    DateTime                    @updatedAt
+  content      String?
+  sections     Json?
+  translations ResearchReportTranslation[]
+}
+
+model ResearchReportTranslation {
+  id               String         @id @default(uuid())
+  reportId         String
+  locale           String
+  title            String
+  description      String?
+  category         String
+  content          String?
+  isManualOverride Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  report           ResearchReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@unique([reportId, locale])
+  @@index([locale])
+}
+
+model Sponsorship {
+  id        String      @id @default(uuid())
+  toolId    String
+  slotType  SponsorSlot
+  startDate DateTime
+  endDate   DateTime
+  isActive  Boolean     @default(true)
+  revenue   Float?
+  createdAt DateTime    @default(now())
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  isActive  Boolean  @default(true)
+  source    String?
+  createdAt DateTime @default(now())
+}
+
+enum OrderType {
+  SUBSCRIPTION
+  AD_CREDIT
+  POST_CREDIT
+  LINK_CREDIT
+  REPORT_PURCHASE
+  ADVERTISE
+}
+
+enum GuestPostType {
+  ARTICLE_POST
+  LINK_INSERT
+}
+
+enum SponsorSlot {
+  HOME_HERO
+  HOME_FEATURED
+  CATEGORY_TOP
+  NEWSLETTER
+}
+
+model CampaignAuditLog {
+  id         String   @id @default(uuid())
+  campaignId String
+  type       String
+  fromValue  String?
+  toValue    String?
+  metadata   Json?
+  note       String?
+  actorId    String?
+  actorRole  String?  @default("SYSTEM")
+  createdAt  DateTime @default(now())
+  Campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+  @@index([createdAt])
+  @@index([type])
+}
+
+model CampaignEvent {
+  id         String   @id @default(uuid())
+  campaignId String
+  eventType  String
+  placement  String
+  sessionId  String?
+  locale     String   @default("en")
+  createdAt  DateTime @default(now())
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+  @@index([eventType])
+  @@index([placement])
+  @@index([createdAt])
+}
+
+model Campaign {
+  id                   String              @id @default(uuid())
+  userId               String
+  toolId               String?
+  type                 String
+  budget               Float?
+  spent                Float               @default(0)
+  startDate            DateTime?
+  endDate              DateTime?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  clicks               Int                 @default(0)
+  impressions          Int                 @default(0)
+  landingUrl           String?
+  locale               String              @default("en")
+  maxClicks            Int?
+  planId               String?
+  rejectionReason      String?
+  submissionId         String?
+  toolSlug             String?
+  budgetAlertSent      Boolean             @default(false)
+  dailyQuota           Int?
+  fraudClickDailyLimit Int?
+  notifyOnLowBudget    Boolean             @default(true)
+  priorityBid          Float               @default(1.0)
+  deletedAt            DateTime?
+  dailyWeight          Int                 @default(0)
+  pacingType           String              @default("EVEN")
+  status               String              @default("PENDING")
+  adPlan               Json?
+  remaining            Float               @default(0)
+  AdClickLog           AdClickLog[]
+  User                 User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  CampaignAuditLogs    CampaignAuditLog[]
+  CampaignDailyStats   CampaignDailyStat[]
+  CampaignEvents       CampaignEvent[]
+  CampaignStatLogs     CampaignStatLog[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([toolId])
+  @@index([toolSlug])
+  @@index([status, startDate, endDate, toolSlug])
+  @@index([deletedAt])
+}
+
+model AdClickLog {
+  id          String   @id @default(uuid())
+  campaignId  String
+  toolSlug    String
+  ip          String
+  userAgent   String?
+  utmSource   String?
+  utmMedium   String?
+  timestamp   DateTime @default(now())
+  utmCampaign String?
+  utmContent  String?
+  utmTerm     String?
+  Campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+  @@index([ip])
+  @@index([timestamp])
+}
+
+model CampaignStatLog {
+  id          String   @id @default(uuid())
+  campaignId  String
+  date        DateTime @db.Date
+  impressions Int      @default(0)
+  clicks      Int      @default(0)
+  spent       Float    @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  Campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, date])
+  @@index([date])
+}
+
+model AdPlan {
+  id              String          @id @default(uuid())
+  name            String
+  basePrice       Float           @default(0)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  cpcPrice        Float           @default(0)
+  cpmPrice        Float           @default(0)
+  cpvPrice        Float           @default(0)
+  placements      String[]        @default([])
+  AdPlanHistories AdPlanHistory[]
+}
+
+model AdPlanHistory {
+  id        String   @id @default(uuid())
+  adPlanId  String
+  oldData   Json
+  newData   Json
+  updatedBy String
+  createdAt DateTime @default(now())
+  AdPlan    AdPlan   @relation(fields: [adPlanId], references: [id], onDelete: Cascade)
+
+  @@index([adPlanId])
+}
+
+model CampaignDailyStat {
+  id          String   @id @default(uuid())
+  campaignId  String
+  date        DateTime @db.Date
+  impressions Int      @default(0)
+  clicks      Int      @default(0)
+  spamClicks  Int      @default(0)
+  spent       Float    @default(0)
+  weight      Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  Campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, date])
+  @@index([date])
+}
+
+generator client {
+  provider        = "prisma-client-js"
+  output          = "../generated/prisma"
+  previewFeatures = ["prismaSchemaFolder", "relationJoins"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model ContactSubmission {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  status    String   @default("PENDING")
+}
+
+model Tool {
+  id                   String                @id @default(uuid())
+  slug                 String                @unique
+  url                  String?
+  timestamp            String?
+  icon                 String?
+  logoUrl              String?
+  screenshotUrl        String?
+  videoUrl             String?
+  images               Json?
+  affiliateUrl         String?
+  couponCode           String?
+  pricingType          PricingType?
+  website              String?
+  toolifyUrl           String?
+  twitterUrl           String?
+  discordUrl           String?
+  productHuntUrl       String?
+  socialLinks          Json?
+  isFeatured           Boolean               @default(false)
+  isJustLaunched       Boolean               @default(false)
+  isVerified           Boolean               @default(false)
+  isFreeTool           Boolean               @default(false)
+  isAd                 Boolean               @default(false)
+  adPriority           Int                   @default(0)
+  rejectionReason      String?
+  monthlyTraffic       String?
+  monthlyVisits        Int                   @default(0)
+  collectionCount      Int?                  @default(0)
+  impressions          Int                   @default(0)
+  clicksOrganic        Int                   @default(0)
+  clicksPaid           Int                   @default(0)
+  domainAuthority      Int?
+  viewCount            Int                   @default(0)
+  clickCount           Int                   @default(0)
+  averageRating        Float                 @default(0)
+  reviewCount          Int                   @default(0)
+  reviewScore          Float                 @default(0)
+  ratingCount          Int                   @default(0)
+  upvoteCount          Int                   @default(0)
+  trafficRank          Int?
+  last6MonthGrowth     Float?
+  last3MonthGrowth     Float?
+  last1MonthGrowth     Float?
+  nuxtTraffic          Json?
+  companyInfo          Json?
+  attributes           Json?
+  step1                Boolean?
+  step2                Boolean?
+  ownerId              String?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  deletedAt            DateTime?
+  status               String                @default("PENDING")
+  faqs                 Faq[]
+  features             Feature[]
+  leaderboardSnapshots LeaderboardSnapshot[]
+  pricingPlans         PricingPlan[]
+  reviews              Review[]
+  translations         ToolTranslation[]
+  upvotes              Upvote[]
+  featuredInCats       Category[]            @relation("CategoryFeatured")
+  Tool_A               Tool[]                @relation("ToolAlternatives")
+  Tool_B               Tool[]                @relation("ToolAlternatives")
+  categories           Category[]            @relation("ToolToCategory")
+  collections          Collection[]          @relation("ToolToCollection")
+  tags                 Tag[]                 @relation("ToolToTag")
+
+  @@index([slug])
+  @@index([url])
+  @@index([status])
+  @@index([isFeatured])
+  @@index([isAd])
+  @@index([monthlyVisits])
+  @@index([upvoteCount])
+  @@index([createdAt(sort: Desc)])
+  @@index([deletedAt])
+  @@map("Tool")
+}
+
+model ToolTranslation {
+  id               String   @id @default(uuid())
+  toolId           String
+  locale           String
+  name             String
+  shortDesc        String?
+  description      String?
+  whatIs           String?
+  howToUse         String?
+  coreFeatures     String[] @default([])
+  useCases         String[] @default([])
+  isManualOverride Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  tool             Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@unique([toolId, locale])
+  @@index([locale])
+  @@map("ToolTranslation")
+}
+
+model Category {
+  id            String                @id @default(uuid())
+  handle        String                @unique
+  slug          String?
+  icon          String?
+  url           String?
+  parentId      String?
+  isFeatured    Boolean               @default(false)
+  viewCount     Int                   @default(0)
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  parent        Category?             @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children      Category[]            @relation("CategoryHierarchy")
+  translations  CategoryTranslation[]
+  featuredTools Tool[]                @relation("CategoryFeatured")
+  tools         Tool[]                @relation("ToolToCategory")
+
+  @@index([handle])
+  @@index([parentId])
+  @@map("Category")
+}
+
+model CategoryTranslation {
+  id               String   @id @default(uuid())
+  categoryId       String
+  locale           String
+  name             String
+  description      String?
+  seoTitle         String?
+  seoDesc          String?
+  isManualOverride Boolean  @default(false)
+  category         Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, locale])
+  @@index([locale])
+  @@map("CategoryTranslation")
+}
+
+model Tag {
+  id           String           @id @default(uuid())
+  slug         String           @unique
+  viewCount    Int              @default(0)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  translations TagTranslation[]
+  tools        Tool[]           @relation("ToolToTag")
+
+  @@index([slug])
+  @@map("Tag")
+}
+
+model TagTranslation {
+  id               String  @id @default(uuid())
+  tagId            String
+  locale           String
+  name             String
+  isManualOverride Boolean @default(false)
+  tag              Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([tagId, locale])
+  @@index([locale])
+  @@map("TagTranslation")
+}
+
+model Collection {
+  id           String                  @id @default(uuid())
+  slug         String                  @unique
+  coverImage   String?
+  isFeatured   Boolean                 @default(false)
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+  translations CollectionTranslation[]
+  tools        Tool[]                  @relation("ToolToCollection")
+
+  @@map("Collection")
+}
+
+model CollectionTranslation {
+  id               String     @id @default(uuid())
+  collectionId     String
+  locale           String
+  title            String
+  description      String?
+  isManualOverride Boolean    @default(false)
+  collection       Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, locale])
+  @@index([locale])
+  @@map("CollectionTranslation")
+}
+
+model PricingPlan {
+  id       String   @id @default(uuid())
+  toolId   String
+  locale   String   @default("en")
+  name     String
+  price    String
+  period   String?
+  features String[]
+  tool     Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@index([toolId, locale])
+  @@map("PricingPlan")
+}
+
+model Feature {
+  id      String @id @default(uuid())
+  toolId  String
+  locale  String @default("en")
+  content String
+  tool    Tool   @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@index([toolId, locale])
+  @@map("Feature")
+}
+
+model Faq {
+  id       String @id @default(uuid())
+  toolId   String
+  locale   String @default("en")
+  question String
+  answer   String
+  tool     Tool   @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@index([toolId, locale])
+  @@map("Faq")
+}
+
+model LeaderboardSnapshot {
+  id          String   @id @default(uuid())
+  toolId      String
+  date        String
+  upvoteCount Int
+  viewCount   Int
+  capturedAt  DateTime @default(now())
+  tool        Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@unique([toolId, date])
+  @@index([date, upvoteCount(sort: Desc)])
+  @@map("LeaderboardSnapshot")
+}
+
+model CustomPage {
+  id         String   @id @default(uuid())
+  slug       String
+  title      String
+  content    String
+  locale     String   @default("en")
+  coverImage String?
+  published  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([slug, locale])
+}
+
+enum Role {
+  USER
+  ADMIN
+  EDITOR
+  BOT
+}
+
+enum PricingType {
+  FREE
+  FREEMIUM
+  PAID
+  FREE_TRIAL
+  CONTACT_FOR_PRICING
+}
+
+enum SubmissionType {
+  SUBMIT
+  ADVERTISE
+  GUEST_POST
+  UPDATE_AI
+  GPT
+  BUSINESS
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  PAYPAL
+  BINANCE
+}
+
+enum BillingCycle {
+  MONTHLY
+  YEARLY
+  LIFETIME
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELED
+  PAST_DUE
+  UNPAID
+}
+
+model AINews {
+  id               String         @id @default(uuid())
+  title            String
+  slug             String
+  locale           String         @default("en")
+  content          String
+  excerpt          String?
+  featuredImage    String?
+  publishedAt      DateTime?
+  masterCategoryId String
+  subCategoryId    String?
+  seoTitle         String?
+  seoDescription   String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  status           String         @default("PENDING")
+  masterCategory   MasterCategory @relation(fields: [masterCategoryId], references: [id])
+  subCategory      SubCategory?   @relation(fields: [subCategoryId], references: [id])
+  AINewsTag        AINewsTag[]    @relation("AINewsToAINewsTag")
+
+  @@unique([slug, locale])
+  @@index([masterCategoryId])
+  @@index([subCategoryId])
+  @@index([publishedAt])
+  @@index([status, locale])
+}
+
+model MasterCategory {
+  id            String        @id @default(uuid())
+  name          String
+  slug          String        @unique
+  locale        String        @default("en")
+  description   String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  news          AINews[]
+  subCategories SubCategory[]
+
+  @@unique([slug, locale])
+  @@index([locale])
+}
+
+model SubCategory {
+  id               String         @id @default(uuid())
+  name             String
+  slug             String
+  locale           String         @default("en")
+  description      String?
+  masterCategoryId String
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  news             AINews[]
+  masterCategory   MasterCategory @relation(fields: [masterCategoryId], references: [id], onDelete: Cascade)
+
+  @@unique([slug, masterCategoryId, locale])
+  @@index([masterCategoryId])
+  @@index([locale])
+}
+
+model AINewsTag {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  locale    String   @default("en")
+  createdAt DateTime @default(now())
+  updatedAt DateTime
+  AINews    AINews[] @relation("AINewsToAINewsTag")
+
+  @@unique([slug, locale])
+  @@index([locale])
+}
+
+model Article {
+  id         String   @id @default(uuid())
+  title      String
+  slug       String   @unique
+  content    String
+  coverImage String?
+  excerpt    String?
+  published  Boolean  @default(false)
+  metaTitle  String?
+  metaDesc   String?
+  authorId   String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  author     User     @relation(fields: [authorId], references: [id])
+}
+
+model Seo {
+  id             String   @id @default(uuid())
+  page           String
+  locale         String
+  title          String?
+  description    String?
+  keywords       String?
+  ogImage        String?
+  noIndex        Boolean  @default(false)
+  canonicalUrl   String?
+  structuredData String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([page, locale])
+  @@map("seo")
+}
+
+model ComparisonPage {
+  id        String   @id @default(uuid())
+  slug      String   @unique
+  toolAId   String
+  toolBId   String
+  title     String?
+  summary   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([toolAId, toolBId])
+}
+
+model ToolSocialStat {
+  id                     String           @id @default(uuid())
+  toolSlug               String           @unique @map("tool_slug")
+  domain                 String           @unique
+  toolName               String?          @map("tool_name")
+  toolHandle             String?          @map("tool_handle")
+  website                String?
+  websiteLogo            String?          @map("website_logo")
+  whatIsSummary          String?          @map("what_is_summary")
+  dataCount              Int              @default(0) @map("data_count")
+  relatedInfluencerCount BigInt           @default(0) @map("related_influencer_count")
+  relatedVideoCount      BigInt           @default(0) @map("related_video_count")
+  averageViews           Float            @default(0) @map("average_views")
+  averageEngagement      Float            @default(0) @map("average_engagement")
+  totalViews             BigInt           @default(0) @map("total_views")
+  totalEngagement        BigInt           @default(0) @map("total_engagement")
+  monthVisitedCount      BigInt?          @map("month_visited_count")
+  tiktokVideoCount       BigInt?          @map("tiktok_video_count")
+  tiktokTotalViews       BigInt?          @map("tiktok_total_views")
+  tiktokAvgViews         Float?           @map("tiktok_avg_views")
+  tiktokTotalLikes       BigInt?          @map("tiktok_total_likes")
+  tiktokTotalComments    BigInt?          @map("tiktok_total_comments")
+  tiktokTotalShares      BigInt?          @map("tiktok_total_shares")
+  youtubeVideoCount      BigInt?          @map("youtube_video_count")
+  youtubeTotalViews      BigInt?          @map("youtube_total_views")
+  youtubeAvgViews        Float?           @map("youtube_avg_views")
+  youtubeTotalLikes      BigInt?          @map("youtube_total_likes")
+  youtubeTotalComments   BigInt?          @map("youtube_total_comments")
+  twitterTweetCount      BigInt?          @map("twitter_tweet_count")
+  twitterTotalViews      BigInt?          @map("twitter_total_views")
+  twitterAvgViews        Float?           @map("twitter_avg_views")
+  twitterTotalLikes      BigInt?          @map("twitter_total_likes")
+  twitterTotalReplies    BigInt?          @map("twitter_total_replies")
+  twitterTotalReposts    BigInt?          @map("twitter_total_reposts")
+  growthAbsolute         BigInt?          @map("growth_absolute")
+  growthRate             Float?           @map("growth_rate")
+  avgVisitDuration       Int?             @map("avg_visit_duration")
+  pagesPerVisit          Float?           @map("pages_per_visit")
+  bounceRate             Float?           @map("bounce_rate")
+  topRegions             Json?            @map("top_regions")
+  newVideosLastWeek      Int?             @map("new_videos_last_week")
+  rank                   Int?
+  lastSyncedAt           DateTime?        @map("last_synced_at")
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+  tiktokTotalCollects    BigInt?          @map("tiktok_total_collects")
+  twitterTotalQuotes     BigInt?          @map("twitter_total_quotes")
+  facebookAvgViews       Float?           @map("facebook_avg_views")
+  facebookPostCount      BigInt?          @map("facebook_post_count")
+  facebookTotalComments  BigInt?          @map("facebook_total_comments")
+  facebookTotalLikes     BigInt?          @map("facebook_total_likes")
+  facebookTotalViews     BigInt?          @map("facebook_total_views")
+  instagramAvgViews      Float?           @map("instagram_avg_views")
+  instagramPostCount     BigInt?          @map("instagram_post_count")
+  instagramTotalComments BigInt?          @map("instagram_total_comments")
+  instagramTotalLikes    BigInt?          @map("instagram_total_likes")
+  instagramTotalViews    BigInt?          @map("instagram_total_views")
+  redditAvgViews         Float?           @map("reddit_avg_views")
+  redditPostCount        BigInt?          @map("reddit_post_count")
+  redditTotalComments    BigInt?          @map("reddit_total_comments")
+  redditTotalLikes       BigInt?          @map("reddit_total_likes")
+  redditTotalViews       BigInt?          @map("reddit_total_views")
+  feeds                  ToolSocialFeed[]
+
+  @@index([totalViews(sort: Desc)])
+  @@index([totalEngagement(sort: Desc)])
+  @@index([relatedVideoCount(sort: Desc)])
+  @@index([domain])
+  @@index([toolHandle])
+  @@map("tool_social_stats")
+}
+
+model ToolSocialFeed {
+  id            String         @id @default(uuid())
+  statId        String         @map("stat_id")
+  platform      String
+  sourceId      String         @map("source_id")
+  title         String?
+  description   String?
+  thumbnailUrl  String?        @map("thumbnail_url")
+  videoUrl      String         @map("video_url")
+  duration      Int?
+  creatorName   String?        @map("creator_name")
+  creatorHandle String?        @map("creator_handle")
+  publishedAt   DateTime?      @map("published_at")
+  views         BigInt         @default(0)
+  likes         BigInt         @default(0)
+  comments      BigInt         @default(0)
+  shares        BigInt         @default(0)
+  quotes        BigInt?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  collects      BigInt?
+  interactions  Json?
+  metatags      Json?
+  stat          ToolSocialStat @relation(fields: [statId], references: [id], onDelete: Cascade)
+
+  @@unique([statId, platform, sourceId])
+  @@index([platform])
+  @@index([publishedAt])
+  @@index([views])
+  @@map("tool_social_feeds")
+}
+
+model Submission {
+  id                                 String         @id @default(uuid())
+  userId                             String
+  type                               SubmissionType
+  paymentStatus                      PaymentStatus  @default(UNPAID)
+  paymentMethod                      PaymentMethod?
+  paymentId                          String?
+  amount                             Float          @default(0)
+  currency                           String         @default("USD")
+  toolName                           String
+  toolDescription                    String
+  toolUrl                            String
+  toolCategory                       String
+  toolLogo                           String?
+  toolTags                           String[]       @default([])
+  advertiseDetails                   Json?
+  reviewedById                       String?
+  reviewedAt                         DateTime?
+  adminNotes                         String?
+  rejectionReason                    String?
+  createdAt                          DateTime       @default(now())
+  updatedAt                          DateTime       @updatedAt
+  businessDetails                    Json?
+  gptDetails                         Json?
+  deletedAt                          DateTime?
+  status                             String         @default("PENDING")
+  User_Submission_reviewedByIdToUser User?          @relation("Submission_reviewedByIdToUser", fields: [reviewedById], references: [id])
+  user                               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([type])
+  @@index([paymentStatus])
+  @@index([createdAt])
+  @@index([deletedAt])
+}
+
+model ToolImportFile {
+  id               String           @id @default(uuid())
+  filename         String
+  storedPath       String
+  uploadedBy       String
+  status           ToolImportStatus @default(PENDING)
+  totalRows        Int?
+  validRows        Int?
+  invalidRows      Int?
+  importedCount    Int?
+  failedCount      Int?
+  validationErrors Json?
+  importErrors     Json?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([uploadedBy])
+  @@index([status])
+  @@index([createdAt])
+  @@map("ToolImportFile")
+}
+
+enum ToolImportStatus {
+  PENDING
+  VALIDATING
+  VALIDATED
+  IMPORTING
+  DONE
+  ERROR
+}
+
+model ToolSubmission {
+  id            String   @id @default(uuid())
+  name          String
+  url           String
+  tagline       String
+  description   String
+  category      String
+  tags          String[]
+  plan          String
+  contact_name  String
+  contact_email String
+  logoUrl       String?
+  status        String   @default("pending")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model ToolStatLog {
+  id             String @id @default(uuid())
+  toolId         String
+  date           String
+  impressions    Int    @default(0)
+  clicksOrganic  Int    @default(0)
+  clicksPaid     Int    @default(0)
+  localeStats    Json?  @default("{}")
+  totalTimeSpent Int    @default(0)
+
+  @@unique([toolId, date])
+  @@index([toolId])
+  @@index([date])
+}
+
+model ToolAnalyticsData {
+  id                           String   @id @default(uuid())
+  toolSlug                     String   @unique
+  monthlyVisits                Float?
+  trafficVisits                Json?
+  trafficSources               Json?
+  engagement                   Json?
+  paidKeywords                 Json?
+  organicKeywords              Json?
+  geography                    Json?
+  globalRanking                Int?
+  highestTrafficCountry        Int?
+  highestTrafficCountryRanking Int?
+  category                     String?
+  categoryRanking              Int?
+  hasGaToken                   Boolean?
+  privacyStatus                String?
+  relatedApps                  Json?
+  employeeRange                String?
+  createdAt                    DateTime @default(now())
+  updatedAt                    DateTime @updatedAt
+  desktopVsMobile              Json?
+  growthMetrics                Json?
+  similarSites                 Json?
+  yearFounded                  String?
+
+  @@index([toolSlug])
+}
+
+model UserPlan {
+  id                   String             @id @default(uuid())
+  name                 String
+  slug                 String             @unique
+  price                Float              @default(0)
+  currency             String             @default("USD")
+  billingCycle         BillingCycle
+  websiteInsightsLimit Int                @default(100)
+  socialListeningLimit Int                @default(1)
+  features             Json?              @default("[]")
+  isActive             Boolean            @default(true)
+  sortOrder            Int                @default(0)
+  stripePriceId        String?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  subscriptions        UserSubscription[]
+}
+
+model UserSubscription {
+  id                   String             @id @default(uuid())
+  userId               String             @unique
+  planId               String
+  stripeSubscriptionId String?            @unique
+  stripeCustomerId     String?
+  status               SubscriptionStatus
+  lockedPrice          Float
+  lockedInsightsLimit  Int
+  lockedSocialLimit    Int
+  currentPeriodStart   DateTime?
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  plan                 UserPlan           @relation(fields: [planId], references: [id])
+  user                 User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([planId])
+  @@index([status])
+}
+
+model User {
+  id                                       String              @id @default(uuid())
+  email                                    String              @unique
+  password                                 String
+  name                                     String?
+  company                                  String?
+  country                                  String?
+  phone                                    String?
+  city                                     String?
+  state                                    String?
+  zip                                      String?
+  address                                  String?
+  vatNumber                                String?
+  role                                     Role                @default(USER)
+  emailVerified                            Boolean             @default(false)
+  verificationToken                        String?
+  verificationTokenExpiry                  DateTime?
+  createdAt                                DateTime            @default(now())
+  updatedAt                                DateTime            @updatedAt
+  credits                                  Int                 @default(100)
+  usage                                    Json?
+  adCredits                                Int                 @default(0)
+  linkCredits                              Int                 @default(0)
+  postCredits                              Int                 @default(0)
+  bio                                      String?
+  website                                  String?
+  stripeCustomerId                         String?             @unique
+  passwordChangedAt                        DateTime?
+  passwordResetToken                       String?
+  passwordResetTokenExpiry                 DateTime?
+  isBanned                                 Boolean             @default(false)
+  deletedAt                                DateTime?
+  articles                                 Article[]
+  Campaign                                 Campaign[]
+  creditTransactions                       CreditTransaction[]
+  orders                                   Order[]
+  reviews                                  Review[]
+  socialMonitors                           SocialMonitor[]
+  Submission_Submission_reviewedByIdToUser Submission[]        @relation("Submission_reviewedByIdToUser")
+  submissions                              Submission[]
+  upvotes                                  Upvote[]
+  usageLogs                                UsageLog[]
+  favorites                                UserFavorite[]
+  reportAccesses                           UserReportAccess[]
+  subscription                             UserSubscription?
+
+  @@index([email])
+  @@index([verificationToken])
+  @@index([createdAt])
+  @@index([name])
+  @@index([role, createdAt(sort: Desc)])
+  @@index([deletedAt])
+}
+
+model UserFavorite {
+  id        String   @id @default(uuid())
+  userId    String
+  toolSlug  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, toolSlug])
+  @@index([userId])
+  @@index([toolSlug])
+}
+
+model WebsiteInsight {
+  id             String                  @id @default(uuid())
+  domain         String                  @unique
+  monthlyTraffic Int                     @default(0)
+  topKeywords    Json?
+  rank           Int?
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+  toolSlug       String?
+  history        WebsiteInsightHistory[]
+
+  @@index([toolSlug])
+}
+
+model WebsiteInsightHistory {
+  id             String          @id @default(uuid())
+  insightId      String?
+  toolSlug       String?
+  rank           Int?
+  monthlyTraffic Int?
+  upvoteCount    Int?            @default(0)
+  viewCount      Int?            @default(0)
+  bounceRate     Float?
+  avgDuration    Int?
+  snapshotDate   DateTime        @default(now())
+  createdAt      DateTime        @default(now())
+  insight        WebsiteInsight? @relation(fields: [insightId], references: [id], onDelete: Cascade)
+
+  @@unique([toolSlug, snapshotDate])
+  @@index([insightId])
+  @@index([toolSlug])
+  @@index([snapshotDate])
+}
+
+model SocialMonitor {
+  id            String   @id @default(uuid())
+  userId        String
+  keyword       String
+  platform      String
+  videoCount    Int      @default(0)
+  creatorsCount Int      @default(0)
+  avgViews      Int      @default(0)
+  totalViews    Int      @default(0)
+  interactions  Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model UsageLog {
+  id      String @id @default(uuid())
+  userId  String
+  feature String
+  count   Int    @default(0)
+  date    String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, feature, date])
+  @@index([userId])
+}
+
+model CreditTransaction {
+  id           String   @id @default(uuid())
+  userId       String
+  type         String
+  amount       Int
+  balanceAfter Int
+  reference    String?
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model UserReportAccess {
+  id        String   @id @default(uuid())
+  userId    String
+  reportId  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, reportId])
+  @@index([userId])
+  @@index([reportId])
+}

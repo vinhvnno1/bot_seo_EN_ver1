@@ -1,0 +1,16 @@
+model PageStatLog {
+  id             String   @id @default(uuid())
+  type           String
+  slug           String
+  date           String
+  views          Int      @default(0)
+  totalTimeSpent Int      @default(0)
+  localeStats    Json?    @default("{}")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([type, slug, date])
+  @@index([type, date])
+  @@index([date])
+  @@map("PageStatLog")
+}

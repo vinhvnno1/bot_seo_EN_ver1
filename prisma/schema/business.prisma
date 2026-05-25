@@ -1,0 +1,100 @@
+model Order {
+  id        String        @id @default(uuid())
+  userId    String
+  amount    Float
+  currency  String        @default("USD")
+  status    PaymentStatus @default(UNPAID)
+  type      OrderType
+  stripeId  String?       @unique
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  deletedAt DateTime?
+  invoices  Invoice[]
+  user      User          @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([deletedAt])
+}
+
+model Invoice {
+  id        String   @id @default(uuid())
+  orderId   String
+  url       String
+  createdAt DateTime @default(now())
+  order     Order    @relation(fields: [orderId], references: [id])
+}
+
+model ResearchReport {
+  id           String                      @id @default(uuid())
+  title        String
+  category     String
+  description  String?
+  releaseDate  DateTime
+  fileUrl      String
+  price        Float
+  isFree       Boolean                     @default(false)
+  createdAt    DateTime                    @default(now())
+  updatedAt    DateTime                    @updatedAt
+  content      String?
+  sections     Json?
+  translations ResearchReportTranslation[]
+}
+
+model ResearchReportTranslation {
+  id               String         @id @default(uuid())
+  reportId         String
+  locale           String
+  title            String
+  description      String?
+  category         String
+  content          String?
+  isManualOverride Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  report           ResearchReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@unique([reportId, locale])
+  @@index([locale])
+}
+
+model Sponsorship {
+  id        String      @id @default(uuid())
+  toolId    String
+  slotType  SponsorSlot
+  startDate DateTime
+  endDate   DateTime
+  isActive  Boolean     @default(true)
+  revenue   Float?
+  createdAt DateTime    @default(now())
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  isActive  Boolean  @default(true)
+  source    String?
+  createdAt DateTime @default(now())
+}
+
+enum OrderType {
+  SUBSCRIPTION
+  AD_CREDIT
+  POST_CREDIT
+  LINK_CREDIT
+  REPORT_PURCHASE
+  ADVERTISE
+}
+
+enum GuestPostType {
+  ARTICLE_POST
+  LINK_INSERT
+}
+
+enum SponsorSlot {
+  HOME_HERO
+  HOME_FEATURED
+  CATEGORY_TOP
+  NEWSLETTER
+}

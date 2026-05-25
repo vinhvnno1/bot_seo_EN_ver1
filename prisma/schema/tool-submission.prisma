@@ -1,0 +1,16 @@
+model ToolSubmission {
+  id            String   @id @default(uuid())
+  name          String
+  url           String
+  tagline       String
+  description   String
+  category      String
+  tags          String[]
+  plan          String
+  contact_name  String
+  contact_email String
+  logoUrl       String?
+  status        String   @default("pending")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}

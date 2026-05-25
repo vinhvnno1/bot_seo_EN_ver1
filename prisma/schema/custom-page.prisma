@@ -1,0 +1,13 @@
+model CustomPage {
+  id         String   @id @default(uuid())
+  slug       String
+  title      String
+  content    String
+  locale     String   @default("en")
+  coverImage String?
+  published  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([slug, locale])
+}

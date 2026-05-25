@@ -1,0 +1,48 @@
+enum Role {
+  USER
+  ADMIN
+  EDITOR
+  BOT
+}
+
+enum PricingType {
+  FREE
+  FREEMIUM
+  PAID
+  FREE_TRIAL
+  CONTACT_FOR_PRICING
+}
+
+enum SubmissionType {
+  SUBMIT
+  ADVERTISE
+  GUEST_POST
+  UPDATE_AI
+  GPT
+  BUSINESS
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  PAYPAL
+  BINANCE
+}
+
+enum BillingCycle {
+  MONTHLY
+  YEARLY
+  LIFETIME
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELED
+  PAST_DUE
+  UNPAID
+}

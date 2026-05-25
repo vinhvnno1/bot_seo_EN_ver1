@@ -1,0 +1,122 @@
+model Campaign {
+  id                   String              @id @default(uuid())
+  userId               String
+  toolId               String?
+  type                 String
+  budget               Float?
+  spent                Float               @default(0)
+  startDate            DateTime?
+  endDate              DateTime?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  clicks               Int                 @default(0)
+  impressions          Int                 @default(0)
+  landingUrl           String?
+  locale               String              @default("en")
+  maxClicks            Int?
+  planId               String?
+  rejectionReason      String?
+  submissionId         String?
+  toolSlug             String?
+  budgetAlertSent      Boolean             @default(false)
+  dailyQuota           Int?
+  fraudClickDailyLimit Int?
+  notifyOnLowBudget    Boolean             @default(true)
+  priorityBid          Float               @default(1.0)
+  deletedAt            DateTime?
+  dailyWeight          Int                 @default(0)
+  pacingType           String              @default("EVEN")
+  status               String              @default("PENDING")
+  adPlan               Json?
+  remaining            Float               @default(0)
+  AdClickLog           AdClickLog[]
+  User                 User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  CampaignAuditLogs    CampaignAuditLog[]
+  CampaignDailyStats   CampaignDailyStat[]
+  CampaignEvents       CampaignEvent[]
+  CampaignStatLogs     CampaignStatLog[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([toolId])
+  @@index([toolSlug])
+  @@index([status, startDate, endDate, toolSlug])
+  @@index([deletedAt])
+}
+
+model AdClickLog {
+  id          String   @id @default(uuid())
+  campaignId  String
+  toolSlug    String
+  ip          String
+  userAgent   String?
+  utmSource   String?
+  utmMedium   String?
+  timestamp   DateTime @default(now())
+  utmCampaign String?
+  utmContent  String?
+  utmTerm     String?
+  Campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+  @@index([ip])
+  @@index([timestamp])
+}
+
+model CampaignStatLog {
+  id          String   @id @default(uuid())
+  campaignId  String
+  date        DateTime @db.Date
+  impressions Int      @default(0)
+  clicks      Int      @default(0)
+  spent       Float    @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  Campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, date])
+  @@index([date])
+}
+
+model AdPlan {
+  id              String          @id @default(uuid())
+  name            String
+  basePrice       Float           @default(0)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  cpcPrice        Float           @default(0)
+  cpmPrice        Float           @default(0)
+  cpvPrice        Float           @default(0)
+  placements      String[]        @default([])
+  AdPlanHistories AdPlanHistory[]
+}
+
+model AdPlanHistory {
+  id        String   @id @default(uuid())
+  adPlanId  String
+  oldData   Json
+  newData   Json
+  updatedBy String
+  createdAt DateTime @default(now())
+  AdPlan    AdPlan   @relation(fields: [adPlanId], references: [id], onDelete: Cascade)
+
+  @@index([adPlanId])
+}
+
+model CampaignDailyStat {
+  id          String   @id @default(uuid())
+  campaignId  String
+  date        DateTime @db.Date
+  impressions Int      @default(0)
+  clicks      Int      @default(0)
+  spamClicks  Int      @default(0)
+  spent       Float    @default(0)
+  weight      Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  Campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, date])
+  @@index([date])
+}

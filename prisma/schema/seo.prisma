@@ -1,0 +1,30 @@
+model Seo {
+  id             String   @id @default(uuid())
+  page           String
+  locale         String
+  title          String?
+  description    String?
+  keywords       String?
+  ogImage        String?
+  noIndex        Boolean  @default(false)
+  canonicalUrl   String?
+  structuredData String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([page, locale])
+  @@map("seo")
+}
+
+model ComparisonPage {
+  id        String   @id @default(uuid())
+  slug      String   @unique
+  toolAId   String
+  toolBId   String
+  title     String?
+  summary   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([toolAId, toolBId])
+}

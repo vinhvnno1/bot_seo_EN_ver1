@@ -1,0 +1,103 @@
+model ToolSocialStat {
+  id                     String           @id @default(uuid())
+  toolSlug               String           @unique @map("tool_slug")
+  domain                 String           @unique
+  toolName               String?          @map("tool_name")
+  toolHandle             String?          @map("tool_handle")
+  website                String?
+  websiteLogo            String?          @map("website_logo")
+  whatIsSummary          String?          @map("what_is_summary")
+  dataCount              Int              @default(0) @map("data_count")
+  relatedInfluencerCount BigInt           @default(0) @map("related_influencer_count")
+  relatedVideoCount      BigInt           @default(0) @map("related_video_count")
+  averageViews           Float            @default(0) @map("average_views")
+  averageEngagement      Float            @default(0) @map("average_engagement")
+  totalViews             BigInt           @default(0) @map("total_views")
+  totalEngagement        BigInt           @default(0) @map("total_engagement")
+  monthVisitedCount      BigInt?          @map("month_visited_count")
+  tiktokVideoCount       BigInt?          @map("tiktok_video_count")
+  tiktokTotalViews       BigInt?          @map("tiktok_total_views")
+  tiktokAvgViews         Float?           @map("tiktok_avg_views")
+  tiktokTotalLikes       BigInt?          @map("tiktok_total_likes")
+  tiktokTotalComments    BigInt?          @map("tiktok_total_comments")
+  tiktokTotalShares      BigInt?          @map("tiktok_total_shares")
+  youtubeVideoCount      BigInt?          @map("youtube_video_count")
+  youtubeTotalViews      BigInt?          @map("youtube_total_views")
+  youtubeAvgViews        Float?           @map("youtube_avg_views")
+  youtubeTotalLikes      BigInt?          @map("youtube_total_likes")
+  youtubeTotalComments   BigInt?          @map("youtube_total_comments")
+  twitterTweetCount      BigInt?          @map("twitter_tweet_count")
+  twitterTotalViews      BigInt?          @map("twitter_total_views")
+  twitterAvgViews        Float?           @map("twitter_avg_views")
+  twitterTotalLikes      BigInt?          @map("twitter_total_likes")
+  twitterTotalReplies    BigInt?          @map("twitter_total_replies")
+  twitterTotalReposts    BigInt?          @map("twitter_total_reposts")
+  growthAbsolute         BigInt?          @map("growth_absolute")
+  growthRate             Float?           @map("growth_rate")
+  avgVisitDuration       Int?             @map("avg_visit_duration")
+  pagesPerVisit          Float?           @map("pages_per_visit")
+  bounceRate             Float?           @map("bounce_rate")
+  topRegions             Json?            @map("top_regions")
+  newVideosLastWeek      Int?             @map("new_videos_last_week")
+  rank                   Int?
+  lastSyncedAt           DateTime?        @map("last_synced_at")
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+  tiktokTotalCollects    BigInt?          @map("tiktok_total_collects")
+  twitterTotalQuotes     BigInt?          @map("twitter_total_quotes")
+  facebookAvgViews       Float?           @map("facebook_avg_views")
+  facebookPostCount      BigInt?          @map("facebook_post_count")
+  facebookTotalComments  BigInt?          @map("facebook_total_comments")
+  facebookTotalLikes     BigInt?          @map("facebook_total_likes")
+  facebookTotalViews     BigInt?          @map("facebook_total_views")
+  instagramAvgViews      Float?           @map("instagram_avg_views")
+  instagramPostCount     BigInt?          @map("instagram_post_count")
+  instagramTotalComments BigInt?          @map("instagram_total_comments")
+  instagramTotalLikes    BigInt?          @map("instagram_total_likes")
+  instagramTotalViews    BigInt?          @map("instagram_total_views")
+  redditAvgViews         Float?           @map("reddit_avg_views")
+  redditPostCount        BigInt?          @map("reddit_post_count")
+  redditTotalComments    BigInt?          @map("reddit_total_comments")
+  redditTotalLikes       BigInt?          @map("reddit_total_likes")
+  redditTotalViews       BigInt?          @map("reddit_total_views")
+  feeds                  ToolSocialFeed[]
+
+  @@index([totalViews(sort: Desc)])
+  @@index([totalEngagement(sort: Desc)])
+  @@index([relatedVideoCount(sort: Desc)])
+  @@index([domain])
+  @@index([toolHandle])
+  @@map("tool_social_stats")
+}
+
+model ToolSocialFeed {
+  id            String         @id @default(uuid())
+  statId        String         @map("stat_id")
+  platform      String
+  sourceId      String         @map("source_id")
+  title         String?
+  description   String?
+  thumbnailUrl  String?        @map("thumbnail_url")
+  videoUrl      String         @map("video_url")
+  duration      Int?
+  creatorName   String?        @map("creator_name")
+  creatorHandle String?        @map("creator_handle")
+  publishedAt   DateTime?      @map("published_at")
+  views         BigInt         @default(0)
+  likes         BigInt         @default(0)
+  comments      BigInt         @default(0)
+  shares        BigInt         @default(0)
+  quotes        BigInt?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  collects      BigInt?
+  interactions  Json?
+  metatags      Json?
+  stat          ToolSocialStat @relation(fields: [statId], references: [id], onDelete: Cascade)
+
+  @@unique([statId, platform, sourceId])
+  @@index([platform])
+  @@index([publishedAt])
+  @@index([views])
+  @@map("tool_social_feeds")
+}
