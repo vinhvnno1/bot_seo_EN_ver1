@@ -206,7 +206,7 @@ def load_existing_results(path: str) -> list[dict]:
 
 
 async def run(input_path: str, output_path: str, headless: bool, start_idx: int = None, end_idx: int = None, force: bool = False):
-    items = load_input(input_path)[:20]  # Chỉ chạy 2 ví dụ đầu tiên
+    items = load_input(input_path)[4:9]  # Chỉ chạy 2 ví dụ đầu tiên
     results: list[dict] = load_existing_results(output_path)
 
     # Backup existing results
